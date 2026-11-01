@@ -1,42 +1,39 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en-GB">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Projects</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projects | Mohamed Zishan Rasheed</title>
+  <meta name="description" content="Data analysis and machine learning projects by Mohamed Zishan Rasheed.">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-
-<header>
-    <nav>
-        <a href="index.html">Home</a>
-        <a href="projects.html">Projects</a>
-        <a href="about.html">About</a>
+  <header>
+    <a class="brand" href="index.html">Zishan Rasheed</a>
+    <nav aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="projects.html" aria-current="page">Projects</a>
+      <a href="about.html">About</a>
     </nav>
-</header>
+  </header>
 
-<main>
+  <main>
     <h1>Projects</h1>
+    <p class="lead">Finished work, with the question, method and results for each.</p>
 
-    <section class="project">
-        <h2>Business Performance Dashboard</h2>
-        <p><strong>Tools:</strong> Excel, Power BI</p>
-        <p>KPI design, cleaning, dashboards, insights.</p>
-        <a class="btn" href="business-dashboard.html">View Project →</a>
-    </section>
+    <article class="card">
+      <h3><a href="late-payment-risk.html">Late-Payment Risk Model for Accounts Receivable</a></h3>
+      <p class="meta">Python, pandas, scikit-learn | Synthetic invoice data</p>
+      <p>Predicts which invoices are likely to be paid late, using only information known when the invoice is issued. Compares logistic regression with a random forest and shows which customer and invoice features matter most.</p>
+      <ul class="tags">
+        <li>Python</li><li>scikit-learn</li><li>Classification</li><li>Feature importance</li>
+      </ul>
+      <a href="late-payment-risk.html">Read the case study &rarr;</a>
+    </article>
+  </main>
 
-    <section class="project">
-        <h2>Student Engagement Insights</h2>
-        <p><strong>Tools:</strong> Python, Pandas</p>
-        <p>Exploratory analysis, visualizations, education data.</p>
-        <a class="btn" href="student-engagement.html">View Project →</a>
-    </section>
-</main>
-
-<footer>
-    <p>© Zishan</p>
-</footer>
-
+  <footer>
+    <p>&copy; Mohamed Zishan Rasheed</p>
+  </footer>
 </body>
 </html>

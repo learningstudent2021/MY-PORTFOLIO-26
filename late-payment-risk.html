@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Late-Payment Risk Model | Mohamed Zishan Rasheed</title>
+  <meta name="description" content="A model that estimates whether an invoice will be paid late, using information known at issue. Logistic regression vs random forest.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">Zishan Rasheed</a>
+    <nav aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="projects.html" aria-current="page">Projects</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Late-Payment Risk Model for Accounts Receivable</h1>
+    <p class="meta">Python, pandas, scikit-learn, matplotlib | Synthetic invoice data | <a href="https://github.com/YOUR-USERNAME/late-payment-risk-model">Code on GitHub</a></p>
+
+    <h2>The question</h2>
+    <p>Which invoices are likely to be paid late, and what drives that risk? The aim is to flag risky invoices when they are issued, so collection effort can go where it matters.</p>
+
+    <h2>Data</h2>
+    <p>The dataset is synthetic: 5,000 invoices from 300 customers, with a late-payment rate of 28%. It was generated with known relationships between customer risk, disputes, invoice size, payment terms and late payment, so the results can be checked against them. This means the results show the method working. They do not show how the model would perform on real invoices.</p>
+    <p>Cleaning removed 25 duplicate rows, fixed 15 negative amounts, converted amounts stored as text, and filled 60 missing regions and 150 missing credit limits.</p>
+
+    <h2>Method</h2>
+    <ul>
+      <li>Features use only what is known when an invoice is issued: amount, credit utilisation, payment terms, dispute flag, issue month, segment, region, and the customer's late-payment rate on earlier invoices.</li>
+      <li>Settlement date and days late are outcomes, so they are excluded.</li>
+      <li>Two models are trained on 75% of invoices and tested on the other 25%: a logistic regression and a random forest.</li>
+    </ul>
+
+    <h2>Results</h2>
+    <table>
+      <thead><tr><th>Model</th><th>ROC-AUC</th><th>Precision</th><th>Recall</th></tr></thead>
+      <tbody>
+        <tr><td>Logistic regression</td><td>0.70</td><td>0.44</td><td>0.56</td></tr>
+        <tr><td>Random forest</td><td>0.69</td><td>0.45</td><td>0.52</td></tr>
+      </tbody>
+    </table>
+    <p class="meta">Precision and recall use a 0.5 threshold. A time-based check (training on earlier invoices, testing on later ones) gave similar results: 0.69 for both models.</p>
+
+    <figure>
+      <img src="feature_importance.png" alt="Bar chart of feature importance from the random forest. Customer's earlier late-payment rate ranks highest.">
+      <figcaption>Drop in ROC-AUC when each feature is shuffled (random forest). Customer history is the strongest signal.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="roc_curves.png" alt="ROC curves for the two models, both close to the diagonal line with an AUC of about 0.7.">
+      <figcaption>ROC curves on the held-out test set.</figcaption>
+    </figure>
+
+    <h2>What I found</h2>
+    <ul>
+      <li>A customer's earlier late-payment rate is by far the strongest predictor.</li>
+      <li>Region, invoice size relative to credit limit, and payment terms add smaller signals.</li>
+      <li>The random forest did not beat the simpler logistic regression. With this data, the simpler model is as good.</li>
+    </ul>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li>The data is synthetic, so the model is recovering relationships built into it. Real invoices would be messier.</li>
+      <li>An ROC-AUC of about 0.70 ranks risky invoices above safe ones more often than chance, but it is not reliable enough for credit decisions.</li>
+      <li>The decision threshold has not been tuned to business costs.</li>
+    </ul>
+
+    <h2>Next steps</h2>
+    <p>Test the pipeline on a real invoice-level dataset, tune the models, and choose a threshold based on the cost of chasing a late invoice compared with missing one.</p>
+  </main>
+
+  <footer>
+    <p>&copy; Mohamed Zishan Rasheed</p>
+  </footer>
+</body>
+</html>
