@@ -205,7 +205,8 @@
     var MAIN = 760, PAD = 40;
 
     function zones() {
-      var cw = Math.min(MAIN, S.w);
+      var mainEl = document.querySelector("main");
+      var cw = Math.min(mainEl ? mainEl.getBoundingClientRect().width : MAIN, S.w);
       var left = (S.w - cw) / 2 - PAD;
       return { lw: Math.max(0, left), rx: S.w - Math.max(0, left) };
     }
