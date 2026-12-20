@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Early-Warning Model | Mohamed Zishan Rasheed</title>
+  <meta name="description" content="A week-4 early-warning model for Open University students, tested on later course runs, with a fairness check and a live in-browser checker.">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">Zishan Rasheed</a>
+    <nav aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="projects.html" aria-current="page">Projects</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Student Early-Warning Model</h1>
+    <p class="meta">Python, pandas, scikit-learn, matplotlib, JavaScript | Open University Learning Analytics Dataset | <a href="https://github.com/learningstudent2021/student-early-warning">Code on GitHub</a></p>
+    <p>
+      <a class="button" href="student-early-warning-app.html">Open the live checker &rarr;</a>
+    </p>
+
+    <figure>
+      <img src="se_app_screenshot.png" alt="Early-warning checker with student inputs on the left, and on the right a gauge showing a 90% chance of failing or withdrawing, a High risk label, a suggested action and the factors driving the score.">
+      <figcaption>The live checker. A student who missed their first assignment comes out at 90%, with a suggested next step and the reasons behind the score.</figcaption>
+    </figure>
+
+    <h2>The question</h2>
+    <p>Students who are going to fail or drop out often show it early: they log in less, go quiet, or miss their first piece of work. A tutor with a large group can't watch every student every day. So: <strong>by the end of week 4, using only what a tutor can see, which students are most likely to fail or withdraw?</strong> And is a model any better than a simple rule a tutor could apply by hand?</p>
+
+    <h2>Data</h2>
+    <p>The <a href="https://archive.ics.uci.edu/dataset/349/open+university+learning+analytics+dataset">Open University Learning Analytics Dataset</a> holds real, anonymised records for 32,593 module enrolments across 7 modules and 4 course runs in 2013 and 2014. It covers registrations, assignments and marks, final results, and 10.6 million daily records of activity on the online learning platform.</p>
+    <p>27,553 students were still enrolled at the end of week 4, and 44% of them went on to fail or withdraw.</p>
+
+    <h2>Method</h2>
+    <ul>
+      <li><strong>Only what is known by day 28.</strong> Online activity, assignments and marks are counted up to day 27. Students who had already left are excluded, because they are past the point of early warning.</li>
+      <li><strong>Eight inputs a tutor can see:</strong> days online, days since last online, activity before the start, assignments missed, average mark so far, qualification on entry, previous attempts and study load, plus the module.</li>
+      <li><strong>No gender, age, disability, region or deprivation data.</strong> Adding them improved AUC by only 0.003, so they are left out of the model and used only afterwards, to check who gets flagged.</li>
+      <li><strong>Tested on later course runs.</strong> Training used the first three runs and testing used the latest (October 2014, 9,219 students). A rolling check repeats this for each earlier run, training only on the runs before it.</li>
+      <li><strong>Models compared:</strong> logistic regression, random forest and gradient boosting, plus a rule of thumb: flag anyone inactive for 7+ days or with a missing assignment.</li>
+    </ul>
+
+    <h2>What the data shows</h2>
+    <figure>
+      <img src="se_active_days.png" alt="Bar chart: share who failed or withdrew by days online in weeks 1 to 4. 81% for 0 days, 59% for 1 to 5, 47% for 6 to 10, 37% for 11 to 15, 30% for 16 to 20, 22% for 21 to 28.">
+      <figcaption>Regular log-ins matter. Students online on none of the first 28 days failed or withdrew 81% of the time, against 22% for those online on 21 or more. Once days online is known, total clicks add nothing.</figcaption>
+    </figure>
+    <figure>
+      <img src="se_first_assignment.png" alt="Bar chart: share who failed or withdrew by assignment status at day 28. Missed 86% (3,139 students), under 40 marks 60%, 40 to 69 marks 58%, 70 and above 30%, not due yet 37%.">
+      <figcaption>A missing assignment is the strongest single warning sign: 86% of the 3,139 students who missed one went on to fail or withdraw.</figcaption>
+    </figure>
+
+    <h2>Results</h2>
+    <p>Each course run was predicted by a model trained only on the runs before it. When the model and the rule of thumb flag the same number of students, the model's flags are right more often in every run:</p>
+    <table>
+      <thead><tr><th>Course run</th><th>Students</th><th>ROC-AUC</th><th>Rule: flags right</th><th>Model: flags right</th></tr></thead>
+      <tbody>
+        <tr><td>October 2013</td><td>7,687</td><td>0.76</td><td>63%</td><td>73%</td></tr>
+        <tr><td>February 2014</td><td>6,516</td><td>0.77</td><td>71%</td><td>81%</td></tr>
+        <tr><td>October 2014</td><td>9,219</td><td>0.72</td><td>64%</td><td>67%</td></tr>
+      </tbody>
+    </table>
+    <figure>
+      <img src="se_model_vs_rule.png" alt="Grouped bar chart of flags that were right: October 2013 rule 63% model 73%, February 2014 rule 71% model 81%, October 2014 rule 64% model 67%.">
+    </figure>
+    <p>The random forest scored highest on the latest run (0.75 against 0.72), but not on the earlier ones, where all three models were within about 0.03 of each other. I chose logistic regression because every score breaks down into reasons a tutor can act on, and those reasons are what the live checker shows.</p>
+    <figure>
+      <img src="se_weights.png" alt="Horizontal bar chart of standardised weights. Raising risk: missed assignments +0.56, days since last online +0.24, heavier study load +0.09, previous attempts +0.08. Lowering risk: activity before the start -0.12, higher prior qualifications -0.30, more days online -0.40, higher average mark -0.65.">
+      <figcaption>Marks so far, missed work and days online move the score most. A heavier study load and a previous failed attempt raise it a little.</figcaption>
+    </figure>
+    <figure>
+      <img src="se_risk_bands.png" alt="Bar chart of the share who failed or withdrew by risk band on the latest run: Low 23% (47% of students), Medium 45% (24%), High 66% (29%).">
+      <figcaption>On the latest run, students in the High band failed or withdrew at almost three times the rate of the Low band (66% vs 23%).</figcaption>
+    </figure>
+
+    <h2>How early can we tell?</h2>
+    <figure>
+      <img src="se_how_early.png" alt="Line chart of AUC by week the prediction is made: 0.71 at week 0, dipping to 0.69 at week 3, 0.72 at week 4, 0.80 at week 10, 0.87 at week 20.">
+      <figcaption>Waiting gives a better prediction but leaves less time to help.</figcaption>
+    </figure>
+    <p>Even before the module starts, the model reaches 0.71. That's mostly because students who drop out in the first fortnight tend to show it in advance, by doing little before the start. Once those students have gone, weeks 2 to 4 are the hardest point to predict. From week 6 the score climbs quickly, to 0.80 by week 10. I used week 4 as the check-in point: it is early enough to change the outcome, and the first assignments have usually been due by then.</p>
+
+    <h2>Fairness check</h2>
+    <figure>
+      <img src="se_fairness.png" alt="Grouped bar chart of flagged High risk vs actually failed or withdrew. Women 31% flagged, 38% actual. Men 27% flagged, 42% actual. Most deprived 20% of areas 32% flagged, 48% actual. Least deprived 20% 26% flagged, 34% actual.">
+    </figure>
+    <p>The model never sees gender or deprivation, but who it flags still differs by group:</p>
+    <ul>
+      <li><strong>Women get more false alarms.</strong> 31% of women are flagged High risk against 27% of men, even though women were less likely to fail or withdraw. This traces back to one module: 40% of the women take module BBB. BBB's dropout rate fell in October 2014, so the model over-flags it, and BBB is where it works least well (AUC 0.60).</li>
+      <li><strong>Students from the most deprived areas are under-reached.</strong> 32% of them are flagged, but 48% failed or withdrew.</li>
+    </ul>
+    <p>In practice a flag should be a prompt to check in, never a verdict. The model would also need recalibrating for each module every term, and checking like this as a routine, not a one-off.</p>
+
+    <h2>The live checker</h2>
+    <p>The <a href="student-early-warning-app.html">early-warning checker</a> runs the trained model in the browser, with no server, and stores nothing you enter. Change a student's activity, assignments or background and it shows:</p>
+    <ul>
+      <li>the chance that the student fails or withdraws;</li>
+      <li>a Low, Medium or High band, with a suggested next step for a tutor;</li>
+      <li>the five factors pushing the score up or down, compared with a typical student.</li>
+    </ul>
+    <p>The scores match the Python model to four decimal places.</p>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li>The data covers one university, seven modules and 2013 to 2014, and online distance learning differs from a classroom. The patterns should be checked locally before relying on them.</li>
+      <li>"Fail or withdraw" groups two quite different outcomes. A student who leaves for work or family reasons may not need academic support.</li>
+      <li>Accuracy varies by module (AUC 0.60 to 0.81), and an AUC around 0.72 at week 4 means many flags will be wrong. The model ranks who to contact first. It does not decide anything about a student.</li>
+    </ul>
+
+    <h2>Next steps</h2>
+    <ul>
+      <li>Recalibrate per module each term, and re-run the fairness check as a routine.</li>
+      <li>Model withdrawal and failure separately, since they need different support.</li>
+      <li>Re-score students every week rather than once, to catch those who go quiet later.</li>
+    </ul>
+  </main>
+
+  <footer>
+    <p>&copy; Mohamed Zishan Rasheed</p>
+  </footer>
+  <script src="motion.js" defer></script>
+</body>
+</html>
