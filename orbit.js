@@ -14,11 +14,11 @@
       "<div class='view-head'><p class='hint' id='ohint'></p><div class='view-toggle' role='group' aria-label='Choose a view'>" +
       "<button type='button' data-v='orbit'>Constellation</button><button type='button' data-v='tiles'>Tiles</button></div></div>" +
       "<div class='orbit' id='orbit'><canvas aria-hidden='true'></canvas><div class='legend'>Drag the cards · click one to open · click a " + tn + " to filter</div>" +
-      "<aside class='panel-x' id='panel' aria-live='polite' tabindex='-1'></aside></div>" +
+      "<div class='filterbar' id='fbar' hidden></div><aside class='panel-x' id='panel' aria-live='polite' tabindex='-1'></aside></div>" +
       "<div class='tiles-x' id='tiles'></div>";
 
     var orbit = root.querySelector("#orbit"), canvas = orbit.querySelector("canvas"), ctx = canvas.getContext("2d");
-    var panel = root.querySelector("#panel"), tiles = root.querySelector("#tiles"), hint = root.querySelector("#ohint");
+    var fbar = root.querySelector("#fbar"), panel = root.querySelector("#panel"), tiles = root.querySelector("#tiles"), hint = root.querySelector("#ohint");
     var nodes = [], byId = {}, filter = null, hoverId = null, mouse = { x: -999, y: -999 }, W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
     var stars = Array.from({ length: 70 }, function () { return { x: Math.random(), y: Math.random(), r: Math.random() * 1.2 + .2, s: Math.random() * .3 + .05 }; });
 
@@ -90,7 +90,8 @@
     /* ---- interaction ---- */
     var drag = null;
     orbit.addEventListener("pointerdown", function (e) {
-      var el = e.target.closest(".node"); if (!el) return;
+      var el = e.target.closest(".node");
+      if (!el) { if (filter && !e.target.closest(".panel-x, .filterbar")) setFilter(null); return; }
       var n = nodes.find(function (m) { return m.el === el; });
       drag = { n: n, sx: e.clientX, sy: e.clientY, ox: n.x, oy: n.y, moved: false };
       el.setPointerCapture(e.pointerId);
@@ -118,13 +119,23 @@
 
     function activate(n) {
       if (n.kind === "item") return openPanel(n.data);
-      filter = filter === n.id ? null : n.id;
+      setFilter(filter === n.id ? null : n.id);
+    }
+
+    function setFilter(id) {
+      filter = id;
       nodes.forEach(function (m) {
         if (m.kind === "topic") { m.el.classList.toggle("on", m.id === filter); m.el.setAttribute("aria-pressed", m.id === filter); }
         var keep = !filter || m.id === filter || links.some(function (l) { return (l[0] === m && l[1].id === filter); }) ||
           (m.kind === "topic" && links.some(function (l) { return l[1] === m && l[0].data.topics.indexOf(filter) >= 0; }));
         m.el.classList.toggle("dim", !keep);
       });
+      if (filter) {
+        var t = byId[filter].data.label, n = links.filter(function (l) { return l[1].id === filter; }).length;
+        fbar.innerHTML = "Showing " + n + " " + noun + (n === 1 ? "" : "s") + " linked to <b>" + esc(t) + "</b> <button type='button'>Show all</button>";
+        fbar.hidden = false;
+        fbar.querySelector("button").onclick = function () { setFilter(null); };
+      } else fbar.hidden = true;
     }
 
     function openPanel(it) {
