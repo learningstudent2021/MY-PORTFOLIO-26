@@ -105,6 +105,11 @@ figure { margin: 16px 0; }
 figure img { width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--border); }
 figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
 
+table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 0.95rem; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 600; }
+td + td, th + th { text-align: right; }
+
 footer {
   border-top: 1px solid var(--border);
   padding-top: 16px;

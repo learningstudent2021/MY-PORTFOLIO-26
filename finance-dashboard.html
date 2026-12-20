@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finance Performance Dashboard | Mohamed Zishan Rasheed</title>
+  <meta name="description" content="P&L, budget-vs-actual and margin analysis on a SQL Server data warehouse, built with T-SQL, Power BI (DAX) and a live Streamlit web dashboard.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">Zishan Rasheed</a>
+    <nav aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="projects.html" aria-current="page">Projects</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Finance Performance Dashboard</h1>
+    <p class="meta">SQL Server, T-SQL, Power BI, DAX, Python, Streamlit | Microsoft AdventureWorks sample data warehouse | <a href="https://github.com/learningstudent2021/finance-performance-dashboard">Code on GitHub</a></p>
+    <p>
+      <a class="button" href="https://finance-performance-dashboard.streamlit.app">Open the live dashboard &rarr;</a>
+    </p>
+
+    <figure>
+      <img src="fd_streamlit_executive_pnl.png" alt="Dark-themed dashboard showing net sales of $90.9M, gross margin of 68.6%, operating profit of $24.6M and net income of $18.4M, with a monthly sales line chart and a net income by year bar chart.">
+      <figcaption>The live web dashboard: Executive P&amp;L page.</figcaption>
+    </figure>
+
+    <h2>The question</h2>
+    <p>A finance team wants one place to answer three questions. How is profit trending? Did we hit budget, and if not, why not? Where is margin made, and where is it lost?</p>
+
+    <h2>Data</h2>
+    <p>The data is Microsoft's AdventureWorks sample data warehouse, a fictional bicycle manufacturer. It holds a general ledger with actual and budget figures by account, department and organisation, plus internet and reseller sales.</p>
+    <p>I profiled it in T-SQL before building anything. Four things shaped the design:</p>
+    <ul>
+      <li>The ledger mixes P&amp;L, balance-sheet and statistical accounts (headcount, floor space).</li>
+      <li>Nine organisations report in four currencies: US, Canadian and Australian dollars, and euros.</li>
+      <li>Budget exists for one year only (Dec 2010 to Nov 2011), and there is no forecast data.</li>
+      <li>The ledger and the sales tables are separate datasets that don't reconcile, so I analyse them on separate pages.</li>
+    </ul>
+
+    <h2>Method</h2>
+    <ul>
+      <li><strong>Reporting layer in SQL Server.</strong> Four views map 35 ledger accounts onto eight P&amp;L lines, from gross sales down to net income. They convert local currencies to US dollars with the daily average rate. Profiling showed the rates are stored as dollars per unit of local currency, so amounts are multiplied, not divided.</li>
+      <li><strong>One sign convention.</strong> Income is positive and costs are negative, so actual minus budget above zero always means favourable, on every line.</li>
+      <li><strong>Like-for-like budget comparison.</strong> Actuals are compared with budget only for the periods, organisations and accounts that have a budget.</li>
+      <li><strong>Built-in checks.</strong> Validation queries confirm every account is mapped and every entry has an exchange rate.</li>
+      <li><strong>Power BI.</strong> A star schema with a date table at the centre, 21 DAX measures (margins, year-to-date, year on year, variance) and a custom dark theme across three report pages.</li>
+      <li><strong>Live web version.</strong> The same numbers rebuilt in Python with Streamlit and Plotly, so anyone can open the dashboard without Power BI. The data extracts match the SQL Server views to the cent.</li>
+    </ul>
+
+    <figure>
+      <img src="fd_powerbi_executive_pnl.jpg" alt="Power BI report page with four KPI cards, a monthly net sales line chart, a net income by year column chart and a profit and loss matrix by year.">
+      <figcaption>The Power BI version of the Executive P&amp;L page.</figcaption>
+    </figure>
+
+    <h2>Results</h2>
+    <h3>Profit is growing</h3>
+    <p>Net income rose from $4.9M in 2011 to $6.1M in 2012 (up 25%) and $7.4M in 2013 (up 20%), on a steady gross margin of about 69%. Labour is the largest cost and grew faster than sales in 2012: up 72% against 43%.</p>
+    <figure>
+      <img src="fd_net_income_by_year.png" alt="Bar chart of net income by year: $4.9M in 2011, $6.1M in 2012 and $7.4M in 2013.">
+      <figcaption>Net income by year, in US dollars.</figcaption>
+    </figure>
+
+    <h3>Operating profit missed budget by a quarter</h3>
+    <p>In the budget year, operating profit was $5.5M against a budget of $7.4M, a shortfall of $1.9M (25.7%). Gross sales came in $2.25M under budget and labour ran $0.45M over. Lower volumes saved $0.83M on cost of sales, which softened the miss. By department, Research &amp; Development accounts for $1.5M of the $1.9M shortfall.</p>
+    <figure>
+      <img src="fd_variance_by_line.png" alt="Horizontal bar chart of variance against budget by P&L line. Gross sales minus $2.25M, returns and discounts plus $124K, cost of sales plus $828K, labour minus $446K, operating expenses minus $130K, depreciation minus $28K.">
+      <figcaption>Variance against budget for each P&amp;L line, Dec 2010 to Nov 2011. Positive values help profit.</figcaption>
+    </figure>
+
+    <table>
+      <thead><tr><th>Measure</th><th>Actual</th><th>Budget</th><th>Variance</th></tr></thead>
+      <tbody>
+        <tr><td>Gross sales</td><td>$20.94M</td><td>$23.19M</td><td>&minus;$2.25M (&minus;9.7%)</td></tr>
+        <tr><td>Labour</td><td>$5.95M</td><td>$5.51M</td><td>$0.45M over (+8.1%)</td></tr>
+        <tr><td>Operating profit</td><td>$5.52M</td><td>$7.42M</td><td>&minus;$1.91M (&minus;25.7%)</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Resellers bring revenue, not margin</h3>
+    <p>The reseller channel brings in about 73% of revenue but earns a gross margin of 0.6%, against 41.1% for internet sales. Bikes sold through resellers go out below cost, at &minus;1.5% on $65.8M of revenue.</p>
+    <figure>
+      <img src="fd_margin_by_channel.png" alt="Grouped bar chart of gross margin by product category and channel. Internet margins: accessories 62.6%, clothing 40.0%, bikes 40.6%. Reseller margins: accessories 34.3%, clothing 13.1%, bikes minus 1.5%, components 8.8%.">
+      <figcaption>Gross margin by product category and sales channel, FY2011 to FY2013.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="fd_streamlit_budget_vs_actual.png" alt="Budget vs Actual page of the web dashboard, with KPI cards, a monthly actual versus budget line chart, a variance bar chart and a department table.">
+      <figcaption>The Budget vs Actual page of the live dashboard.</figcaption>
+    </figure>
+
+    <h2>What I found</h2>
+    <ul>
+      <li>The business grew profit every year, but missed its budget by a quarter in the one year with a budget. The miss came mainly from sales volume, not cost control.</li>
+      <li>Research &amp; Development drove most of the shortfall, which makes it the first place to look.</li>
+      <li>The reseller channel needs a pricing review: it carries most of the revenue and almost none of the margin.</li>
+    </ul>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li>AdventureWorks is fictional sample data, so the findings show the method working, not a real business.</li>
+      <li>One budget year limits the variance analysis. There is no forecast to compare against.</li>
+      <li>The ledger and the sales data don't reconcile in the source, so the P&amp;L and the channel margins can't be tied together.</li>
+    </ul>
+
+    <h2>Next steps</h2>
+    <p>Add a rolling forecast built from the actuals and compare it with budget. Break the reseller margin down by reseller and product to find where pricing goes below cost.</p>
+  </main>
+
+  <footer>
+    <p>&copy; Mohamed Zishan Rasheed</p>
+  </footer>
+</body>
+</html>
