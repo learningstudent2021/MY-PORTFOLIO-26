@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Late-Payment Risk Model | Mohamed Zishan Rasheed</title>
-  <meta name="description" content="A model that estimates whether an invoice will be paid late, using information known at issue. Logistic regression vs random forest.">
+  <meta name="description" content="A model that predicts whether an invoice will be paid late, using only information known on the day it is issued, with a live in-browser risk scorer.">
+  <script>document.documentElement.classList.add("js");</script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -19,58 +20,88 @@
 
   <main>
     <h1>Late-Payment Risk Model for Accounts Receivable</h1>
-    <p class="meta">Python, pandas, scikit-learn, matplotlib | Synthetic invoice data | <a href="https://github.com/YOUR-USERNAME/late-payment-risk-model">Code on GitHub</a></p>
+    <p class="meta">Python, pandas, scikit-learn, matplotlib, JavaScript | IBM accounts-receivable sample data | <a href="https://github.com/learningstudent2021/late-payment-risk-model">Code on GitHub</a></p>
+    <p>
+      <a class="button" href="late-payment-app.html">Open the live risk scorer &rarr;</a>
+    </p>
+
+    <figure>
+      <img src="lp_app_screenshot.png" alt="Risk scorer page with invoice and customer-history inputs on the left, and on the right a gauge showing a 91% chance of late payment, a High risk label, the factors driving the score and an AI risk note with a suggested action.">
+      <figcaption>The live risk scorer, showing a habitual late payer.</figcaption>
+    </figure>
 
     <h2>The question</h2>
-    <p>Which invoices are likely to be paid late, and what drives that risk? The aim is to flag risky invoices when they are issued, so collection effort can go where it matters.</p>
+    <p>A credit control team has more invoices than time. If it knew which invoices were likely to be paid late, it could call those customers before the due date instead of chasing afterwards. So: which invoices are likely to be paid late, and why?</p>
 
     <h2>Data</h2>
-    <p>The dataset is synthetic: 5,000 invoices from 300 customers, with a late-payment rate of 28%. It was generated with known relationships between customer risk, disputes, invoice size, payment terms and late payment, so the results can be checked against them. This means the results show the method working. They do not show how the model would perform on real invoices.</p>
-    <p>Cleaning removed 25 duplicate rows, fixed 15 negative amounts, converted amounts stored as text, and filled 60 missing regions and 150 missing credit limits.</p>
+    <p>The IBM accounts-receivable sample: 2,466 invoices from 100 customers in five countries, issued between January 2012 and December 2013. Every invoice has 30-day terms, and 35.6% were paid late (a median of 8 days late when late). Profiling found no missing values or duplicates, and the settlement dates agree with the days-late column on every row.</p>
+    <p>This replaces the synthetic data I used in the first version of this project, so the results now come from real-world-shaped invoices rather than relationships I built in myself.</p>
 
     <h2>Method</h2>
     <ul>
-      <li>Features use only what is known when an invoice is issued: amount, credit utilisation, payment terms, dispute flag, issue month, segment, region, and the customer's late-payment rate on earlier invoices.</li>
-      <li>Settlement date and days late are outcomes, so they are excluded.</li>
-      <li>Two models are trained on 75% of invoices and tested on the other 25%: a logistic regression and a random forest.</li>
+      <li><strong>Only what is known on the day of issue.</strong> Settlement date and days late are outcomes, so they are never inputs. An earlier invoice counts towards a customer's history only if its outcome was already known that day: it had been paid, or it was past due and still unpaid.</li>
+      <li><strong>Smoothed customer history.</strong> A customer's late rate is pulled towards the average when they have few known invoices, so one late payment doesn't make a new customer look like a habitual late payer.</li>
+      <li><strong>Disputes handled separately.</strong> A dispute is raised after the invoice is sent, so the main model leaves it out. A second, collection-stage model adds it.</li>
+      <li><strong>Time-based test.</strong> Trained on January 2012 to June 2013 (1,930 invoices) and tested on July to December 2013 (536), the way the model would really be used.</li>
+      <li><strong>Four models compared:</strong> a baseline using only the customer's past late rate, logistic regression, random forest and gradient boosting.</li>
     </ul>
 
     <h2>Results</h2>
     <table>
-      <thead><tr><th>Model</th><th>ROC-AUC</th><th>Precision</th><th>Recall</th></tr></thead>
+      <thead><tr><th>Model</th><th>ROC-AUC</th><th>PR-AUC</th><th>Late invoices caught in riskiest 20%</th></tr></thead>
       <tbody>
-        <tr><td>Logistic regression</td><td>0.70</td><td>0.44</td><td>0.56</td></tr>
-        <tr><td>Random forest</td><td>0.69</td><td>0.45</td><td>0.52</td></tr>
+        <tr><td>Baseline: past late rate only</td><td>0.85</td><td>0.64</td><td>49%</td></tr>
+        <tr><td><strong>Logistic regression</strong></td><td><strong>0.87</strong></td><td><strong>0.71</strong></td><td>50%</td></tr>
+        <tr><td>Random forest</td><td>0.86</td><td>0.71</td><td>50%</td></tr>
+        <tr><td>Gradient boosting</td><td>0.86</td><td>0.68</td><td>51%</td></tr>
+        <tr><td>Logistic regression + dispute flag</td><td>0.90</td><td>0.78</td><td>54%</td></tr>
       </tbody>
     </table>
-    <p class="meta">Precision and recall use a 0.5 threshold. A time-based check (training on earlier invoices, testing on later ones) gave similar results: 0.69 for both models.</p>
+    <p class="meta">Test set: July to December 2013, 536 invoices, 28% paid late.</p>
 
     <figure>
-      <img src="feature_importance.png" alt="Bar chart of feature importance from the random forest. Customer's earlier late-payment rate ranks highest.">
-      <figcaption>Drop in ROC-AUC when each feature is shuffled (random forest). Customer history is the strongest signal.</figcaption>
+      <img src="lp_roc_curves.png" alt="ROC curves for the baseline, logistic regression, random forest and gradient boosting, all close together with areas between 0.85 and 0.87.">
+      <figcaption>ROC curves on the time-based test set.</figcaption>
     </figure>
 
+    <h3>Past behaviour is most of the story</h3>
+    <p>A customer's past late rate on its own scores 0.85. Customers who had paid more than 60% of earlier invoices late paid the next one late 77% of the time, against 4% for customers under 15%.</p>
     <figure>
-      <img src="roc_curves.png" alt="ROC curves for the two models, both close to the diagonal line with an AUC of about 0.7.">
-      <figcaption>ROC curves on the held-out test set.</figcaption>
+      <img src="lp_history_vs_late.png" alt="Bar chart: invoices paid late by customer's past late-payment rate. 4% for 0 to 15%, 17% for 15 to 30%, 34% for 30 to 45%, 52% for 45 to 60%, 77% for 60% and above.">
+      <figcaption>Share of invoices paid late, by the customer's past late-payment rate known on the day of issue.</figcaption>
     </figure>
 
-    <h2>What I found</h2>
-    <ul>
-      <li>A customer's earlier late-payment rate is by far the strongest predictor.</li>
-      <li>Region, invoice size relative to credit limit, and payment terms add smaller signals.</li>
-      <li>The random forest did not beat the simpler logistic regression. With this data, the simpler model is as good.</li>
-    </ul>
+    <h3>The full model adds a modest, real gain</h3>
+    <p>Logistic regression lifts ROC-AUC from 0.85 to 0.87 and PR-AUC from 0.64 to 0.71. The extra signal comes from how late the customer usually pays, paper billing (43% paid late, against 28% for electronic) and other invoices already overdue. Random forest and gradient boosting did no better, so I kept the simpler model: it is easier to explain and small enough to run in a browser.</p>
+    <figure>
+      <img src="lp_feature_importance.png" alt="Bar chart of drop in ROC-AUC when each feature is shuffled. Past late-payment rate 0.198, average days late 0.017, paperless billing 0.014, other invoices overdue 0.006, invoice amount 0.005, new customer 0.">
+      <figcaption>Drop in ROC-AUC when each feature is shuffled (logistic regression).</figcaption>
+    </figure>
+
+    <h3>Disputes are the strongest warning sign once they happen</h3>
+    <p>Disputed invoices were paid late 68% of the time, against 26% for the rest. Adding the flag for invoices already in collection lifts ROC-AUC to 0.90.</p>
+
+    <h3>The risk bands separate invoices clearly</h3>
+    <p>In the test set, 9% of Low-risk invoices were paid late, 44% of Medium and 69% of High. A team that only called the High band would make 123 calls instead of 536, and about seven in ten of those invoices were in fact paid late.</p>
+    <figure>
+      <img src="lp_risk_bands.png" alt="Bar chart of actual late rate by predicted risk band: Low 9% of 331 invoices, Medium 44% of 82, High 69% of 123.">
+      <figcaption>Actual late rate in each predicted risk band, test set.</figcaption>
+    </figure>
+
+    <h2>The live risk scorer</h2>
+    <p>I exported the logistic regression weights and rebuilt the scoring in JavaScript, so the app runs entirely in the browser. It never sleeps and sends nothing anywhere. Its scores match scikit-learn's to four decimal places.</p>
+    <p>For each invoice it shows the probability, a Low, Medium or High band, the factors pushing the score up or down, and a risk note with a suggested action. I used an AI model (Claude) to write the notes in advance, one for each combination of risk band and main driver, and the app picks the matching one. That keeps the app free and fast, with no API key exposed in the browser.</p>
 
     <h2>Limitations</h2>
     <ul>
-      <li>The data is synthetic, so the model is recovering relationships built into it. Real invoices would be messier.</li>
-      <li>An ROC-AUC of about 0.70 ranks risky invoices above safe ones more often than chance, but it is not reliable enough for credit decisions.</li>
-      <li>The decision threshold has not been tuned to business costs.</li>
+      <li>IBM's sample has 100 customers and a single 30-day payment term. Real ledgers have more customers, varied terms, credit limits and partial payments.</li>
+      <li>The model leans on payment history, so it is weakest for new customers, exactly where a credit team most needs help.</li>
+      <li>The 30% and 60% band cut-offs are illustrative. In practice they would be set from the cost of a collection call against the cost of cash arriving late.</li>
+      <li>Six months of test invoices is enough to compare models, but not to prove the model stays stable over time.</li>
     </ul>
 
     <h2>Next steps</h2>
-    <p>Test the pipeline on a real invoice-level dataset, tune the models, and choose a threshold based on the cost of chasing a late invoice compared with missing one.</p>
+    <p>Tune the band thresholds to business costs, test on a larger ledger with varied payment terms, and predict how many days late an invoice will be, to feed a cash-flow forecast.</p>
   </main>
 
   <footer>
