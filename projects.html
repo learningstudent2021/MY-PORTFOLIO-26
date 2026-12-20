@@ -4,71 +4,85 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Projects | Mohamed Zishan Rasheed</title>
-  <meta name="description" content="Data analysis and machine learning projects by Mohamed Zishan Rasheed.">
+  <meta name="description" content="Data analytics projects in finance and education: a budget dashboard, a late-payment model, a student early-warning model and an analysis of the GCSE disadvantage gap.">
   <script>document.documentElement.classList.add("js");</script>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="orbit.css">
 </head>
 <body>
-  <canvas class="fx-sides" data-fx="sides" data-variant="charts" aria-hidden="true"></canvas>
   <header>
     <a class="brand" href="index.html">Zishan Rasheed</a>
     <nav aria-label="Main">
       <a href="index.html">Home</a>
       <a href="projects.html" aria-current="page">Projects</a>
+      <a href="articles.html">Articles</a>
       <a href="about.html">About</a>
     </nav>
   </header>
 
-  <main>
-    <h1>Projects</h1>
-    <p class="lead">Finished work, with the question, method and results for each.</p>
-
-    <article class="card reveal">
-      <h3><a href="finance-dashboard.html">Finance Performance Dashboard: P&amp;L, Budget vs Actual and Margin</a></h3>
-      <p class="meta">SQL Server, T-SQL, Power BI, DAX, Python, Streamlit | AdventureWorks data warehouse</p>
-      <p>A reporting layer in SQL Server that turns a multi-currency general ledger into a P&amp;L, with a Power BI report and a live web dashboard. Finds a 25.7% miss against budget and a reseller channel earning under 1% gross margin.</p>
-      <ul class="tags">
-        <li>SQL</li><li>Power BI</li><li>DAX</li><li>Streamlit</li><li>FP&amp;A</li>
+  <main class="wide">
+    <h1 class="gradient">Projects</h1>
+    <p class="lead">Four projects, two in finance and two in education. Each has a case study, live app and code.</p>
+    <div id="projects"></div>
+    <noscript>
+      <ul>
+        <li><a href="finance-dashboard.html">Finance Performance Dashboard</a></li>
+        <li><a href="late-payment-risk.html">Late-Payment Risk Model</a></li>
+        <li><a href="student-early-warning.html">Student Early-Warning Model</a></li>
+        <li><a href="disadvantage-gap.html">The Disadvantage Gap</a></li>
       </ul>
-      <a href="finance-dashboard.html">Read the case study &rarr;</a> &middot;
-      <a href="https://finance-performance-dashboard.streamlit.app">Live dashboard &rarr;</a>
-    </article>
-
-    <article class="card reveal">
-      <h3><a href="late-payment-risk.html">Late-Payment Risk Model for Accounts Receivable</a></h3>
-      <p class="meta">Python, pandas, scikit-learn, JavaScript | IBM accounts-receivable sample, 2,466 invoices</p>
-      <p>Predicts which invoices will be paid late using only what is known on the day of issue, tested on later invoices than it was trained on. Scores 0.87 ROC-AUC, and its High-risk band was paid late 69% of the time. Runs as a live risk scorer in the browser.</p>
-      <ul class="tags">
-        <li>Python</li><li>scikit-learn</li><li>Classification</li><li>Credit control</li><li>JavaScript</li>
-      </ul>
-      <a href="late-payment-risk.html">Read the case study &rarr;</a> &middot;
-      <a href="late-payment-app.html">Live risk scorer &rarr;</a>
-    </article>
-    <article class="card reveal">
-      <h3><a href="student-early-warning.html">Student Early-Warning Model</a></h3>
-      <p class="meta">Python, pandas, scikit-learn, JavaScript | Open University Learning Analytics Dataset, 27,553 students</p>
-      <p>Spots students likely to fail or withdraw by the end of week 4, using only what a tutor can see, and tested on later course runs than it was trained on. It is right more often than a simple rule in every run, and comes with a fairness check of who gets flagged. Runs as a live early-warning checker in the browser.</p>
-      <ul class="tags">
-        <li>Python</li><li>scikit-learn</li><li>Education data</li><li>Fairness</li><li>JavaScript</li>
-      </ul>
-      <a href="student-early-warning.html">Read the case study &rarr;</a> &middot;
-      <a href="student-early-warning-app.html">Live checker &rarr;</a>
-    </article>
-    <article class="card reveal">
-      <h3><a href="disadvantage-gap.html">The Disadvantage Gap in England's Schools</a></h3>
-      <p class="meta">Python, pandas, JavaScript | Department for Education data, every state secondary school in England</p>
-      <p>How far disadvantaged pupils fall behind at GCSE, where the gap is smallest and which schools close it. It also shows why one year's gap is a misleading way to judge a school. Comes with a live explorer covering every school and local authority in England.</p>
-      <ul class="tags">
-        <li>Python</li><li>pandas</li><li>Education data</li><li>Public data</li><li>JavaScript</li>
-      </ul>
-      <a href="disadvantage-gap.html">Read the case study &rarr;</a> &middot;
-      <a href="disadvantage-gap-explorer.html">Live explorer &rarr;</a>
-    </article>
+    </noscript>
   </main>
 
   <footer>
     <p>&copy; Mohamed Zishan Rasheed</p>
   </footer>
+  <script src="orbit.js"></script>
+  <script>
+  Orbit.mount({
+    root: document.getElementById("projects"), noun: "project",
+    items: [
+      { id: "fin", cat: "Finance", color: "#9d6bff", stat: "25.7%", statLabel: "under budget on operating profit",
+        title: "Finance Performance Dashboard", short: "Budget vs actual dashboard",
+        plain: "Turns a company's raw accounts into a dashboard showing where it beat or missed its budget.",
+        found: ["Operating profit came in 25.7% under budget.", "One sales channel earned under 1% gross margin."],
+        topics: ["finance", "sql", "powerbi", "python"],
+        links: [{ label: "Read the case study", short: "Case study", href: "finance-dashboard.html", primary: true },
+                { label: "Open the live dashboard", short: "Live dashboard", href: "https://finance-performance-dashboard.streamlit.app", external: true },
+                { label: "Code on GitHub", href: "https://github.com/learningstudent2021/finance-performance-dashboard", external: true }] },
+      { id: "late", cat: "Finance", color: "#4f8bff", stat: "69%", statLabel: "of invoices it rates High risk were paid late",
+        title: "Late-Payment Risk Model", short: "Which invoices will be paid late?",
+        plain: "Predicts which customer invoices will be paid late, on the day they are sent.",
+        found: ["Ranks risky invoices well: 0.87 ROC-AUC on invoices it had never seen.", "The riskiest fifth of invoices hold about half of all late payments."],
+        topics: ["finance", "python", "ml", "js"],
+        links: [{ label: "Read the case study", short: "Case study", href: "late-payment-risk.html", primary: true },
+                { label: "Try the live risk scorer", short: "Live app", href: "late-payment-app.html" },
+                { label: "Code on GitHub", href: "https://github.com/learningstudent2021/late-payment-risk-model", external: true }] },
+      { id: "sew", cat: "Education", color: "#22e4ff", stat: "86%", statLabel: "of students who missed an early assignment failed or dropped out",
+        title: "Student Early-Warning Model", short: "Who needs help by week 4?",
+        plain: "Spots students who are likely to fail or drop out, in the first four weeks of a course.",
+        found: ["Logging in regularly matters more than how much students click.", "Its flags are right more often than a simple rule in every course run tested."],
+        topics: ["education", "python", "ml", "js", "fair"],
+        links: [{ label: "Read the case study", short: "Case study", href: "student-early-warning.html", primary: true },
+                { label: "Try the live checker", short: "Live app", href: "student-early-warning-app.html" },
+                { label: "Code on GitHub", href: "https://github.com/learningstudent2021/student-early-warning", external: true }] },
+      { id: "gap", cat: "Education", color: "#2fe0b0", stat: "15.5", statLabel: "points: how far poorer pupils trail at GCSE",
+        title: "The Disadvantage Gap", short: "Which schools close the GCSE gap?",
+        plain: "Shows how far poorer pupils fall behind at GCSE, where the gap is smallest, and which schools close it.",
+        found: ["Disadvantaged pupils in London score about 10 points more than in the South East.", "Only 133 of 2,890 schools got them up to the national average for everyone else."],
+        topics: ["education", "python", "public", "js"],
+        links: [{ label: "Read the case study", short: "Case study", href: "disadvantage-gap.html", primary: true },
+                { label: "Open the live explorer", short: "Live app", href: "disadvantage-gap-explorer.html" },
+                { label: "Code on GitHub", href: "https://github.com/learningstudent2021/disadvantage-gap", external: true }] }
+    ],
+    topics: [
+      { id: "finance", label: "Finance", hub: true }, { id: "education", label: "Education", hub: true },
+      { id: "python", label: "Python" }, { id: "sql", label: "SQL" }, { id: "powerbi", label: "Power BI" },
+      { id: "ml", label: "Machine learning" }, { id: "js", label: "JavaScript" },
+      { id: "public", label: "Public data" }, { id: "fair", label: "Fairness" }
+    ]
+  });
+  </script>
   <script src="motion.js" defer></script>
 </body>
 </html>
