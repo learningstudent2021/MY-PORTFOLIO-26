@@ -26,7 +26,7 @@
     </p>
 
     <figure>
-      <img src="lp_app_screenshot.png" alt="Risk scorer page with invoice and customer-history inputs on the left, and on the right a gauge showing a 91% chance of late payment, a High risk label, the factors driving the score and an AI risk note with a suggested action.">
+      <img src="lp_app_screenshot.png" alt="Risk scorer page with invoice and customer-history inputs on the left, and on the right a gauge showing a 91% chance of late payment, a High risk label and the factors driving the score.">
       <figcaption>The live risk scorer, showing a habitual late payer.</figcaption>
     </figure>
 
@@ -90,7 +90,7 @@
 
     <h2>The live risk scorer</h2>
     <p>I exported the logistic regression weights and rebuilt the scoring in JavaScript, so the app runs entirely in the browser. It never sleeps and sends nothing anywhere. Its scores match scikit-learn's to four decimal places.</p>
-    <p>For each invoice it shows the probability, a Low, Medium or High band, the factors pushing the score up or down, and a risk note with a suggested action. I used an AI model (Claude) to write the notes in advance, one for each combination of risk band and main driver, and the app picks the matching one. That keeps the app free and fast, with no API key exposed in the browser.</p>
+    <p>For each invoice it shows the probability, a Low, Medium or High band, and the factors pushing the score up or down compared with an average invoice.</p>
 
     <h2>Limitations</h2>
     <ul>
