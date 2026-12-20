@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Projects | Mohamed Zishan Rasheed</title>
   <meta name="description" content="Data analysis and machine learning projects by Mohamed Zishan Rasheed.">
+  <script>document.documentElement.classList.add("js");</script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <canvas class="fx-sides" data-fx="sides" data-variant="charts" aria-hidden="true"></canvas>
   <header>
     <a class="brand" href="index.html">Zishan Rasheed</a>
     <nav aria-label="Main">
@@ -21,7 +23,7 @@
     <h1>Projects</h1>
     <p class="lead">Finished work, with the question, method and results for each.</p>
 
-    <article class="card">
+    <article class="card reveal">
       <h3><a href="finance-dashboard.html">Finance Performance Dashboard: P&amp;L, Budget vs Actual and Margin</a></h3>
       <p class="meta">SQL Server, T-SQL, Power BI, DAX, Python, Streamlit | AdventureWorks data warehouse</p>
       <p>A reporting layer in SQL Server that turns a multi-currency general ledger into a P&amp;L, with a Power BI report and a live web dashboard. Finds a 25.7% miss against budget and a reseller channel earning under 1% gross margin.</p>
@@ -32,7 +34,7 @@
       <a href="https://finance-performance-dashboard.streamlit.app">Live dashboard &rarr;</a>
     </article>
 
-    <article class="card">
+    <article class="card reveal">
       <h3><a href="late-payment-risk.html">Late-Payment Risk Model for Accounts Receivable</a></h3>
       <p class="meta">Python, pandas, scikit-learn | Synthetic invoice data</p>
       <p>Predicts which invoices are likely to be paid late, using only information known when the invoice is issued. Compares logistic regression with a random forest and shows which customer and invoice features matter most.</p>
@@ -46,5 +48,6 @@
   <footer>
     <p>&copy; Mohamed Zishan Rasheed</p>
   </footer>
+  <script src="motion.js" defer></script>
 </body>
 </html>
