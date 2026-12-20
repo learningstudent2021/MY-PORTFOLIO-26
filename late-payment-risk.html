@@ -26,7 +26,7 @@
     </p>
 
     <figure>
-      <img src="lp_app_screenshot.png" alt="Risk scorer page with invoice and customer-history inputs on the left, and on the right a gauge showing a 91% chance of late payment, a High risk label and the factors driving the score.">
+      <img class="chart-light" src="lp_app_screenshot.png" alt="Risk scorer page with invoice and customer-history inputs on the left, and on the right a gauge showing a 91% chance of late payment, a High risk label and the factors driving the score.">
       <figcaption>The live risk scorer, showing a habitual late payer.</figcaption>
     </figure>
 
@@ -60,21 +60,21 @@
     <p class="meta">Test set: July to December 2013, 536 invoices, 28% paid late.</p>
 
     <figure>
-      <img src="lp_roc_curves.png" alt="ROC curves for the baseline, logistic regression, random forest and gradient boosting, all close together with areas between 0.85 and 0.87.">
+      <img class="chart-light" src="lp_roc_curves.png" alt="ROC curves for the baseline, logistic regression, random forest and gradient boosting, all close together with areas between 0.85 and 0.87.">
       <figcaption>ROC curves on the time-based test set.</figcaption>
     </figure>
 
     <h3>Past behaviour is most of the story</h3>
     <p>A customer's past late rate on its own scores 0.85. Customers who had paid more than 60% of earlier invoices late paid the next one late 77% of the time, against 4% for customers under 15%.</p>
     <figure>
-      <img src="lp_history_vs_late.png" alt="Bar chart: invoices paid late by customer's past late-payment rate. 4% for 0 to 15%, 17% for 15 to 30%, 34% for 30 to 45%, 52% for 45 to 60%, 77% for 60% and above.">
+      <img class="chart-light" src="lp_history_vs_late.png" alt="Bar chart: invoices paid late by customer's past late-payment rate. 4% for 0 to 15%, 17% for 15 to 30%, 34% for 30 to 45%, 52% for 45 to 60%, 77% for 60% and above.">
       <figcaption>Share of invoices paid late, by the customer's past late-payment rate known on the day of issue.</figcaption>
     </figure>
 
     <h3>The full model adds a modest, real gain</h3>
     <p>Logistic regression lifts ROC-AUC from 0.85 to 0.87 and PR-AUC from 0.64 to 0.71. The extra signal comes from how late the customer usually pays, paper billing (43% paid late, against 28% for electronic) and other invoices already overdue. Random forest and gradient boosting did no better, so I kept the simpler model: it is easier to explain and small enough to run in a browser.</p>
     <figure>
-      <img src="lp_feature_importance.png" alt="Bar chart of drop in ROC-AUC when each feature is shuffled. Past late-payment rate 0.198, average days late 0.017, paperless billing 0.014, other invoices overdue 0.006, invoice amount 0.005, new customer 0.">
+      <img class="chart-light" src="lp_feature_importance.png" alt="Bar chart of drop in ROC-AUC when each feature is shuffled. Past late-payment rate 0.198, average days late 0.017, paperless billing 0.014, other invoices overdue 0.006, invoice amount 0.005, new customer 0.">
       <figcaption>Drop in ROC-AUC when each feature is shuffled (logistic regression).</figcaption>
     </figure>
 
@@ -84,7 +84,7 @@
     <h3>The risk bands separate invoices clearly</h3>
     <p>In the test set, 9% of Low-risk invoices were paid late, 44% of Medium and 69% of High. A team that only called the High band would make 123 calls instead of 536, and about seven in ten of those invoices were in fact paid late.</p>
     <figure>
-      <img src="lp_risk_bands.png" alt="Bar chart of actual late rate by predicted risk band: Low 9% of 331 invoices, Medium 44% of 82, High 69% of 123.">
+      <img class="chart-light" src="lp_risk_bands.png" alt="Bar chart of actual late rate by predicted risk band: Low 9% of 331 invoices, Medium 44% of 82, High 69% of 123.">
       <figcaption>Actual late rate in each predicted risk band, test set.</figcaption>
     </figure>
 

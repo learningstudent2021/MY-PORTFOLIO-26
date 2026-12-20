@@ -16,6 +16,12 @@
     return window.matchMedia("(prefers-color-scheme: dark)").matches;
   }
   function palette() {
+    var cs = getComputedStyle(document.documentElement);
+    var fx = cs.getPropertyValue("--fx-1").trim();
+    if (fx) {
+      return { ink: cs.getPropertyValue("--fx-ink").trim(), c: [fx, cs.getPropertyValue("--fx-2").trim(), cs.getPropertyValue("--fx-3").trim(), cs.getPropertyValue("--fx-ink").trim()],
+        grid: cs.getPropertyValue("--fx-grid").trim(), label: cs.getPropertyValue("--text").trim(), bg: cs.getPropertyValue("--fx-bg").trim() };
+    }
     return isDark()
       ? { ink: "#8fb3e0", c: ["#338ced", "#00a888", "#9887ef", "#8fb3e0"], grid: "rgba(143,179,224,0.10)", label: "#e6e9ef", bg: "#0f1419" }
       : { ink: "#1f3a5f", c: ["#338ced", "#00a888", "#9887ef", "#1f3a5f"], grid: "rgba(31,58,95,0.08)", label: "#1f3a5f", bg: "#ffffff" };
@@ -176,14 +182,16 @@
         ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 7); ctx.fill();
       }
 
-      // fade edges into the page
+      // fade edges into the page (erase, so any background shows through)
+      ctx.save(); ctx.globalCompositeOperation = "destination-out";
       var fl = ctx.createLinearGradient(0, 0, w, 0);
-      fl.addColorStop(0, rgba(P.bg, 1)); fl.addColorStop(0.06, rgba(P.bg, 0));
-      fl.addColorStop(0.94, rgba(P.bg, 0)); fl.addColorStop(1, rgba(P.bg, 1));
+      fl.addColorStop(0, "rgba(0,0,0,1)"); fl.addColorStop(0.06, "rgba(0,0,0,0)");
+      fl.addColorStop(0.94, "rgba(0,0,0,0)"); fl.addColorStop(1, "rgba(0,0,0,1)");
       ctx.fillStyle = fl; ctx.fillRect(0, 0, w, h);
       var ft = ctx.createLinearGradient(0, 0, 0, h);
-      ft.addColorStop(0, rgba(P.bg, 1)); ft.addColorStop(0.18, rgba(P.bg, 0));
+      ft.addColorStop(0, "rgba(0,0,0,1)"); ft.addColorStop(0.18, "rgba(0,0,0,0)");
       ctx.fillStyle = ft; ctx.fillRect(0, 0, w, h);
+      ctx.restore();
     }
 
     function loop() {
@@ -333,13 +341,16 @@
       }
       items.forEach(function (it) { glyph(ctx, it, P); });
 
-      // soften the inner edge next to the content column
+      // soften the inner edge next to the content column (erase)
+      ctx.save(); ctx.globalCompositeOperation = "destination-out";
       var g1 = ctx.createLinearGradient(z.lw - 60, 0, z.lw, 0);
-      g1.addColorStop(0, rgba(P.bg, 0)); g1.addColorStop(1, rgba(P.bg, 1));
+      g1.addColorStop(0, "rgba(0,0,0,0)"); g1.addColorStop(1, "rgba(0,0,0,1)");
       ctx.fillStyle = g1; ctx.fillRect(z.lw - 60, 0, 60, h);
+      ctx.fillStyle = "rgba(0,0,0,1)"; ctx.fillRect(z.lw, 0, z.rx - z.lw, h);
       var g2 = ctx.createLinearGradient(z.rx, 0, z.rx + 60, 0);
-      g2.addColorStop(0, rgba(P.bg, 1)); g2.addColorStop(1, rgba(P.bg, 0));
+      g2.addColorStop(0, "rgba(0,0,0,1)"); g2.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = g2; ctx.fillRect(z.rx, 0, 60, h);
+      ctx.restore();
     }
 
     function loop() { t++; draw(); requestAnimationFrame(loop); }
