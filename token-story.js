@@ -425,3 +425,36 @@
   requestAnimationFrame(frame);
   window.addEventListener("resize", sizeHero);
 })();
+
+/* Click ripple: neon rings and sparks wherever the visitor left-clicks */
+(function () {
+  "use strict";
+  if (window.__ripple) return; window.__ripple = true;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var css = document.createElement("style");
+  css.textContent =
+    ".rp{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:9999}" +
+    ".rp i{position:absolute;left:0;top:0;border-radius:50%;transform:translate(-50%,-50%) scale(0);}" +
+    ".rp .r1{width:120px;height:120px;border:2px solid #22e4ff;box-shadow:0 0 18px #22e4ff,inset 0 0 12px rgba(34,228,255,.5);animation:rpRing .65s cubic-bezier(.2,.7,.3,1) forwards}" +
+    ".rp .r2{width:120px;height:120px;border:1.5px solid #9d6bff;box-shadow:0 0 14px #9d6bff;animation:rpRing .8s .08s cubic-bezier(.2,.7,.3,1) forwards}" +
+    ".rp .dot{width:10px;height:10px;background:radial-gradient(circle,#fff,#9d6bff 60%,transparent 70%);animation:rpDot .45s ease-out forwards}" +
+    ".rp .s{width:4px;height:4px;background:#fff;box-shadow:0 0 6px var(--c);animation:rpSpark .55s ease-out forwards}" +
+    "@keyframes rpRing{0%{transform:translate(-50%,-50%) scale(0);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}" +
+    "@keyframes rpDot{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(-50%,-50%) scale(2.4);opacity:0}}" +
+    "@keyframes rpSpark{0%{transform:translate(-50%,-50%);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}";
+  document.head.appendChild(css);
+  document.addEventListener("pointerdown", function (e) {
+    if (e.button !== 0) return;
+    var w = document.createElement("div");
+    w.className = "rp"; w.setAttribute("aria-hidden", "true");
+    w.style.left = e.clientX + "px"; w.style.top = e.clientY + "px";
+    var html = "<i class='r1'></i><i class='r2'></i><i class='dot'></i>";
+    for (var k = 0; k < 8; k++) {
+      var a = k / 8 * Math.PI * 2 + Math.random() * .4, d = 26 + Math.random() * 22;
+      html += "<i class='s' style='--dx:" + (Math.cos(a) * d).toFixed(1) + "px;--dy:" + (Math.sin(a) * d).toFixed(1) + "px;--c:" + (k % 2 ? "#9d6bff" : "#22e4ff") + "'></i>";
+    }
+    w.innerHTML = html;
+    document.body.appendChild(w);
+    setTimeout(function () { w.remove(); }, 950);
+  }, { passive: true });
+})();
