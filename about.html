@@ -4,9 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>About | Mohamed Zishan Rasheed</title>
-  <meta name="description" content="Background and experience of Mohamed Zishan Rasheed, data analyst.">
+  <meta name="description" content="About Mohamed Zishan Rasheed: finance, data, teaching and AI-assisted building, mapped as a constellation of the chapters and threads that connect them.">
   <script>document.documentElement.classList.add("js");</script>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="orbit.css">
+  <style>
+    .kicker-home { font-size: .75rem; letter-spacing: .28em; text-transform: uppercase; color: var(--accent-2); margin: 0 0 8px; }
+    .how { margin-top: 28px; border: 1px solid var(--border); border-radius: 16px; padding: 18px 22px; background: linear-gradient(160deg, rgba(23,20,44,.9), rgba(13,11,25,.9)); }
+    .how h2 { margin-top: 0; }
+    .how ol { margin: 8px 0 0; padding-left: 20px; }
+    .how li { margin: 6px 0; }
+    .how li b { color: var(--accent-2); }
+    .contact-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 10px; }
+  </style>
 </head>
 <body>
   <canvas class="fx-sides" data-fx="sides" data-variant="network" aria-hidden="true"></canvas>
@@ -20,63 +30,100 @@
     </nav>
   </header>
 
-  <main>
-    <h1>About</h1>
-    <p>I am a data analyst based in London. I work with SQL, Python and Excel to clean data, analyse performance, and build dashboards and reporting workflows that help teams make decisions.</p>
-
-    <h2>Contact</h2>
-    <p>The best way to reach me is on LinkedIn.</p>
-    <a class="button button-linkedin" href="https://www.linkedin.com/in/zishan-mohamed-998b4b177/" target="_blank" rel="noopener noreferrer">
-      Connect on LinkedIn
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
-      <span class="visually-hidden">(opens in a new tab)</span>
-    </a>
-
-    <h2>Experience</h2>
-    <article class="card reveal">
-      <h3>Data and Analytics Intern, Blue Skies Group</h3>
-      <p class="meta">Northampton, UK | Jun 2025 – Sep 2025</p>
+  <main class="wide">
+    <p class="kicker-home">About · how the dots connect</p>
+    <h1 class="gradient">The questions got me here</h1>
+    <p class="lead">I've balanced accounts in Dubai, built data workflows in Northampton and taught Year 11s in London. Here's how those chapters connect. Drag them around, or click one to open it.</p>
+    <div id="about"></div>
+    <noscript>
       <ul>
-        <li>Designed PostgreSQL data models and built Python and SQL validation workflows, reducing reporting preparation time by around 40%.</li>
-        <li>Built a Streamlit tool that standardises Excel uploads and produces clean datasets for reporting.</li>
+        <li>Accounts Officer, BHS Corrugated GmbH, Dubai (2023–2024): P&amp;L, cash-flow and variance reporting; an 18% reduction in overdue balances.</li>
+        <li>E-Commerce Sales Analyst, Phones4U Distributors, Dubai (2021–2022): Amazon sales analysis; around 12% fewer customer complaints.</li>
+        <li>Data and Analytics Intern, Blue Skies Group, Northampton (2025): PostgreSQL models and Python and SQL validation; around 40% less reporting preparation.</li>
+        <li>Cover Supervisor and Learning Support Mentor, Step Teachers, London (2025–present): Business Studies and English for Years 10 and 11.</li>
+        <li>MSc Business Analytics and Management (Distinction), University of East Anglia, 2025.</li>
+        <li>BCom (Hons) Risk Management, Jain University, 2021.</li>
       </ul>
-    </article>
+    </noscript>
 
-    <article class="card reveal">
-      <h3>Accounts Officer, BHS Corrugated GmbH</h3>
-      <p class="meta">Dubai, UAE | Apr 2023 – Jan 2024</p>
-      <ul>
-        <li>Produced profit and loss, cash-flow and variance reports to support business decisions.</li>
-        <li>Improved receivables tracking, contributing to an 18% reduction in overdue balances.</li>
-      </ul>
-    </article>
+    <section class="how">
+      <h2>How I work</h2>
+      <p>I build with AI as a partner, and I'm open about it. What stays mine:</p>
+      <ol>
+        <li><b>The question.</b> I choose what's worth asking, usually something I've seen go wrong in finance or in a classroom.</li>
+        <li><b>The doubt.</b> I challenge the method, ask whether the data has been tailored, and look for what could make the answer wrong.</li>
+        <li><b>The evidence.</b> I check the numbers against their sources and keep the limits on show.</li>
+        <li><b>The story.</b> I decide what it means and explain it so anyone can follow, which teaching has made a habit.</li>
+      </ol>
+    </section>
 
-    <article class="card reveal">
-      <h3>E-Commerce Sales Analyst, Phones4U Distributors LLC</h3>
-      <p class="meta">Dubai, UAE | Oct 2021 – Feb 2022</p>
-      <ul>
-        <li>Analysed daily sales and performance data on the Amazon Seller platform to identify trends.</li>
-        <li>Contributed to an approximately 12% reduction in customer complaints.</li>
-      </ul>
-    </article>
-
-    <article class="card reveal">
-      <h3>Cover Supervisor and Learning Support Mentor, Step Teachers Ltd</h3>
-      <p class="meta">London, UK | Mar 2025 – Present</p>
-      <p>Teach Business Studies and English to Year 10 and 11 students, explaining complex ideas clearly to different audiences.</p>
-    </article>
-
-    <h2>Education</h2>
-    <ul>
-      <li><strong>MSc Business Analytics and Management (Distinction)</strong>, University of East Anglia, 2025</li>
-      <li><strong>BCom (Hons) Risk Management</strong>, Jain University, 2021</li>
-    </ul>
-
-  </main>                
+    <h2>Say hello</h2>
+    <p>Curious about a project, or have a question worth chasing? LinkedIn is the best place to reach me.</p>
+    <div class="contact-row">
+      <a class="button button-linkedin" href="https://www.linkedin.com/in/zishan-mohamed-998b4b177/" target="_blank" rel="noopener noreferrer">
+        Connect on LinkedIn
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+        <span class="visually-hidden">(opens in a new tab)</span>
+      </a>
+    </div>
+  </main>
 
   <footer>
     <p>&copy; Mohamed Zishan Rasheed</p>
   </footer>
+  <script src="orbit.js"></script>
+  <script>
+  var LI = { label: "Ask me about it on LinkedIn", short: "Ask me", href: "https://www.linkedin.com/in/zishan-mohamed-998b4b177/", external: true };
+  Orbit.mount({
+    root: document.getElementById("about"), noun: "chapter", topicNoun: "thread",
+    items: [
+      { id: "now", cat: "Now · London", color: "#22e4ff", stat: "7", statLabel: "questions explored as live, public projects",
+        title: "Building in public with AI", short: "Following questions",
+        plain: "My current chapter: picking questions from finance, operations and education, then building each answer as a live app with AI as my build partner, with the data, code and limits all public.",
+        found: ["Seven projects with case studies, live apps and open code.", "I choose the questions, check the evidence and make the calls."],
+        topics: ["ai", "curious", "data", "explain"],
+        links: [{ label: "Explore the projects", short: "Projects", href: "projects.html", primary: true }, { label: "Read my articles", short: "Articles", href: "articles.html" }] },
+      { id: "teach", cat: "Teaching · London", color: "#2fe0b0", stat: "Y10–11", statLabel: "Business Studies and English",
+        title: "Cover Supervisor and Learning Support Mentor", short: "Making ideas land",
+        plain: "Step Teachers Ltd, March 2025 to now. I teach Business Studies and English to Year 10 and 11 students, where an explanation only works if the whole room follows it.",
+        found: ["Explaining complex ideas clearly to different audiences.", "The classroom side of my education projects."],
+        topics: ["explain", "education", "curious"],
+        links: [{ label: "See the education projects", short: "Education projects", href: "projects.html", primary: true }, LI] },
+      { id: "blue", cat: "Data · Northampton", color: "#9d6bff", stat: "~40%", statLabel: "less time preparing reports",
+        title: "Data and Analytics Intern, Blue Skies Group", short: "Cleaning up the pipes",
+        plain: "June to September 2025. I designed PostgreSQL data models and built Python and SQL validation workflows, and a Streamlit tool that turns messy Excel uploads into clean datasets.",
+        found: ["Reporting preparation time cut by around 40%.", "A Streamlit tool that standardises Excel uploads."],
+        topics: ["data", "sql", "python", "finance"],
+        links: [LI] },
+      { id: "msc", cat: "Study · Norwich", color: "#4f8bff", stat: "MSc", statLabel: "Business Analytics and Management, with Distinction",
+        title: "University of East Anglia, 2025", short: "Learning the toolkit",
+        plain: "An MSc in Business Analytics and Management, graduating with Distinction: the analytics, statistics and business thinking behind everything else on this site.",
+        topics: ["data", "python", "curious"],
+        links: [{ label: "See how I use it", short: "Projects", href: "projects.html", primary: true }] },
+      { id: "bhs", cat: "Finance · Dubai", color: "#ff5fa2", stat: "18%", statLabel: "fewer overdue balances",
+        title: "Accounts Officer, BHS Corrugated GmbH", short: "Where money goes missing",
+        plain: "April 2023 to January 2024. I produced profit and loss, cash-flow and variance reports, and improved how receivables were tracked.",
+        found: ["Overdue balances down 18% through better receivables tracking.", "The finance background behind my late-payment and purchase-to-pay projects."],
+        topics: ["finance", "excel", "curious"],
+        links: [{ label: "See the finance projects", short: "Finance projects", href: "projects.html", primary: true }, LI] },
+      { id: "p4u", cat: "E-commerce · Dubai", color: "#ffb35c", stat: "12%", statLabel: "fewer customer complaints",
+        title: "E-Commerce Sales Analyst, Phones4U Distributors", short: "First taste of data",
+        plain: "October 2021 to February 2022. I analysed daily sales and performance data on the Amazon Seller platform to spot trends, and helped cut customer complaints by around 12%.",
+        topics: ["data", "excel"],
+        links: [LI] },
+      { id: "bcom", cat: "Study · Undergraduate", color: "#9d6bff", stat: "Risk", statLabel: "BCom (Hons) Risk Management",
+        title: "Jain University, 2021", short: "Thinking about what can go wrong",
+        plain: "A BCom (Hons) in Risk Management: the habit of asking what could go wrong, which shows up in every limits section I write.",
+        topics: ["finance", "curious"],
+        links: [LI] }
+    ],
+    topics: [
+      { id: "curious", label: "Curiosity", hub: true }, { id: "finance", label: "Finance", hub: true }, { id: "data", label: "Data", hub: true },
+      { id: "explain", label: "Explaining clearly", hub: true }, { id: "ai", label: "AI-assisted building" }, { id: "education", label: "Education" },
+      { id: "sql", label: "SQL" }, { id: "python", label: "Python" }, { id: "excel", label: "Excel" }
+    ]
+  });
+  </script>
   <script src="motion.js" defer></script>
 </body>
 </html>
