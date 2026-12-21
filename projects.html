@@ -22,7 +22,7 @@
 
   <main class="wide">
     <h1 class="gradient">Projects</h1>
-    <p class="lead">Six projects across finance, education, AI cost and operations. Each has a case study, live app and code.</p>
+    <p class="lead">Seven projects across finance, education, AI cost, operations and databases. Each has a case study, live app and code.</p>
     <div id="projects"></div>
     <noscript>
       <ul>
@@ -32,6 +32,7 @@
         <li><a href="disadvantage-gap.html">The Disadvantage Gap</a></li>
         <li><a href="ai-spend-value.html">AI Spend &amp; Value Dashboard</a></li>
         <li><a href="p2p-process-mining.html">Purchase-to-Pay Process Mining</a></li>
+        <li><a href="finance-database.html">Finance Operations Database</a></li>
       </ul>
     </noscript>
   </main>
@@ -94,13 +95,22 @@
         links: [{ label: "Read the case study", short: "Case study", href: "p2p-process-mining.html", primary: true },
                 { label: "Open the live process map", short: "Live map", href: "p2p-process-map.html" },
                 { label: "Code on GitHub", href: "https://github.com/learningstudent2021/p2p-process-mining", external: true }] }
+      ,
+      { id: "db", cat: "Databases · Finance", color: "#5ce1ff", stat: "2,212", statLabel: "bad payments and records refused at the door",
+        title: "Finance Operations Database", short: "A database finance can trust",
+        plain: "Builds the Postgres database a purchase-to-pay team should run on, loaded with 1.6 million real events, with rules that refuse bad data, access that fits each job and a full audit trail.",
+        found: ["17 of 17 access and integrity tests pass, after the tests caught a real security bug.", "50 supplier names sit under 126 vendor IDs, carrying 19% of invoice value."],
+        topics: ["finance", "ops", "sql", "python", "js", "databases"],
+        links: [{ label: "Read the case study", short: "Case study", href: "finance-database.html", primary: true },
+                { label: "Open the SQL playground", short: "Playground", href: "finance-db-playground.html" },
+                { label: "Code on GitHub", href: "https://github.com/learningstudent2021/finance-operations-database", external: true }] }
     ],
     topics: [
       { id: "finance", label: "Finance", hub: true }, { id: "education", label: "Education", hub: true }, { id: "ops", label: "Operations", hub: true },
       { id: "python", label: "Python" }, { id: "sql", label: "SQL" }, { id: "powerbi", label: "Power BI" },
       { id: "ml", label: "Machine learning" }, { id: "js", label: "JavaScript" },
       { id: "public", label: "Public data" }, { id: "fair", label: "Fairness" },
-      { id: "tokens", label: "Token management" }, { id: "process", label: "Process mining" }
+      { id: "tokens", label: "Token management" }, { id: "process", label: "Process mining" }, { id: "databases", label: "Database design" }
     ]
   });
   </script>

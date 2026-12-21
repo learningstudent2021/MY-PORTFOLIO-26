@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finance Operations Database: SQL Playground | Mohamed Zishan Rasheed</title>
+  <meta name="description" content="Run SQL in your browser on a real purchase-to-pay database: 1.6 million events, 228,760 invoices, duplicate suppliers and the rows the database's rules refused.">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    main.dash { max-width: 1280px; }
+    .kicker { font-size: .75rem; letter-spacing: .28em; text-transform: uppercase; color: var(--accent-2); margin: 0 0 6px; }
+    .note { font-size: .85rem; color: var(--muted); }
+    .linkrow a { margin-right: 14px; }
+    .pn { background: linear-gradient(160deg, rgba(23,20,44,.92), rgba(13,11,25,.92)); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; }
+    .pn h2 { margin: 0 0 4px; font-size: 1rem; color: #fff; }
+    .pn .sub { margin: 0 0 12px; font-size: .82rem; color: var(--muted); }
+    .g { display: grid; gap: 18px; margin-top: 18px; }
+    .g-main { grid-template-columns: 260px minmax(0, 1fr); align-items: start; }
+    .g-2 { grid-template-columns: 1fr 1fr; }
+    .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+    .kpi { border: 1px solid var(--border); border-radius: 14px; padding: 14px; background: rgba(17,15,31,.85); }
+    .kpi b { display: block; font-size: 1.5rem; color: var(--accent-2); line-height: 1.1; font-variant-numeric: tabular-nums; text-shadow: 0 0 16px rgba(34,228,255,.4); }
+    .kpi span { font-size: .78rem; color: var(--muted); }
+    #schema details { margin: 0 0 6px; }
+    #schema summary { cursor: pointer; font-weight: 700; color: #ece9f7; font-size: .88rem; }
+    #schema summary small { color: var(--muted); font-weight: 400; }
+    #schema ul { list-style: none; margin: 4px 0 8px 12px; padding: 0; font-size: .78rem; }
+    #schema li { color: var(--muted); cursor: pointer; padding: 1px 0; }
+    #schema li:hover { color: var(--accent-2); }
+    #schema li code { color: #ddd8f3; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .chip { font: inherit; font-size: .78rem; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: #110f1f; color: var(--muted); cursor: pointer; }
+    .chip:hover, .chip[aria-pressed=true] { border-color: var(--accent-2); color: #fff; }
+    textarea#sql { width: 100%; min-height: 170px; resize: vertical; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #e9e5ff; background: #07070d; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; box-sizing: border-box; }
+    textarea#sql:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(157,107,255,.25); }
+    .bar { display: flex; align-items: center; gap: 12px; margin: 10px 0; flex-wrap: wrap; }
+    .run { font: inherit; font-weight: 700; font-size: .88rem; padding: 8px 20px; border-radius: 999px; border: 0; background: var(--accent); color: #fff; cursor: pointer; box-shadow: 0 0 20px -6px var(--accent); }
+    .run:disabled { opacity: .5; cursor: wait; }
+    #status { font-size: .82rem; color: var(--muted); }
+    #status.err { color: #ff7ab8; }
+    .explain { font-size: .86rem; color: #ddd8f3; margin: 0 0 10px; min-height: 1.2em; }
+    .tbl { overflow: auto; max-height: 460px; border: 1px solid var(--border); border-radius: 12px; }
+    .tbl table { margin: 0; font-size: .8rem; white-space: nowrap; }
+    .tbl th { position: sticky; top: 0; background: #17142c; z-index: 1; }
+    .tbl td.n { text-align: right; font-variant-numeric: tabular-nums; }
+    table.ev { font-size: .8rem; margin: 0; }
+    .ok { color: #2fe0b0; } .bad { color: #ff7ab8; }
+    .bars div { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin: 0 0 12px; font-size: .8rem; }
+    .bars i { grid-column: 1 / -1; display: block; height: 10px; border-radius: 5px; }
+    @media (max-width: 1000px) { .g-main, .g-2 { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">Zishan Rasheed</a>
+    <nav aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="projects.html" aria-current="page">Projects</a>
+      <a href="articles.html">Articles</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <main class="dash">
+    <p class="kicker">Live SQL playground · Finance operations database</p>
+    <h1 class="gradient">Query a real purchase-to-pay database</h1>
+    <p class="lead">The analytics copy of a Postgres finance database built on a real company's 2018 purchasing log. Pick a question or write your own SQL. It runs in your browser.</p>
+    <p class="linkrow note"><a href="finance-database.html">Read the case study</a><a href="https://github.com/learningstudent2021/finance-operations-database">Code on GitHub</a>Data: BPI Challenge 2019, 4TU.ResearchData (CC BY 4.0). Staff IDs are pseudonymised.</p>
+
+    <section class="kpis" aria-label="Database at a glance">
+      <div class="kpi"><b>1.6M</b><span>ledger events</span></div>
+      <div class="kpi"><b>228,760</b><span>invoices</span></div>
+      <div class="kpi"><b>2,212</b><span>rows refused by the rules</span></div>
+      <div class="kpi"><b>17 / 17</b><span>access and integrity tests pass</span></div>
+      <div class="kpi"><b>126</b><span>vendor IDs sharing 50 names</span></div>
+    </section>
+
+    <div class="g g-main">
+      <aside class="pn">
+        <h2>Tables</h2>
+        <p class="sub">Click a column to add it to your query.</p>
+        <div id="schema"><p class="note">Loading…</p></div>
+      </aside>
+      <section class="pn">
+        <h2>Ask the database</h2>
+        <div class="presets" id="presets"></div>
+        <p class="explain" id="explain"></p>
+        <textarea id="sql" spellcheck="false" aria-label="SQL query"></textarea>
+        <div class="bar"><button class="run" id="run" disabled>Run query</button><span id="status">Starting the database in your browser…</span></div>
+        <div class="tbl" id="out"></div>
+      </section>
+    </div>
+
+    <div class="g g-2">
+      <section class="pn">
+        <h2>What the database enforces</h2>
+        <p class="sub">17 tests run against the Postgres database as different staff logins. Each tries something and checks the answer.</p>
+        <table class="ev" id="controls"></table>
+      </section>
+      <section class="pn">
+        <h2>Speed</h2>
+        <p class="sub">Median of 5 runs, Postgres 16, before and after adding the right indexes.</p>
+        <div class="bars" id="tuning"></div>
+        <h2 style="margin-top:16px">Two engines, two jobs</h2>
+        <p class="sub">The same reporting query on Postgres (built for writing) and DuckDB (built for reading in bulk).</p>
+        <div class="bars" id="bench"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer><p>&copy; Mohamed Zishan Rasheed</p></footer>
+
+<script type="module">
+import * as duckdb from "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.32.0/+esm";
+const $ = (s) => document.querySelector(s);
+const TABLES = ["events", "items", "invoices", "suppliers", "quarantine"];
+const PRESETS = [
+  ["Duplicate suppliers", "The same supplier name under several vendor IDs: a classic duplicate-payment and fraud risk.",
+   "SELECT supplier_name, count(*) AS vendor_ids, string_agg(vendor_id, ', ') AS ids\nFROM suppliers\nGROUP BY supplier_name\nHAVING count(*) > 1\nORDER BY vendor_ids DESC\nLIMIT 20;"],
+  ["What the rules refused", "Rows the database would not accept, kept in quarantine with the reason.",
+   "SELECT target_table, rule, count(*) AS rows_refused\nFROM quarantine\nGROUP BY ALL\nORDER BY rows_refused DESC;"],
+  ["Days to pay by flow", "Median days from the supplier's invoice date to payment, for each matching flow.",
+   "SELECT item_category,\n       count(*) AS paid_invoices,\n       median(days_to_pay) AS median_days,\n       round(avg((days_to_pay > 60)::int) * 100, 1) AS pct_over_60_days\nFROM fact_invoice\nWHERE paid_at IS NOT NULL AND days_to_pay >= 0\nGROUP BY item_category\nORDER BY paid_invoices DESC;"],
+  ["Payment day of week", "When do payments actually go out?",
+   "SELECT dayname(paid_at) AS weekday, count(*) AS payments,\n       round(count(*) * 100.0 / sum(count(*)) OVER (), 1) AS pct\nFROM invoices\nWHERE paid_at IS NOT NULL\nGROUP BY weekday\nORDER BY payments DESC;"],
+  ["Rework by spend area", "Share of order lines with a change, cancellation or deletion.",
+   "WITH r AS (\n  SELECT po_number, item_no, bool_or(is_rework) AS reworked\n  FROM events GROUP BY ALL\n)\nSELECT coalesce(i.spend_area, 'Not recorded') AS spend_area, count(*) AS lines,\n       round(avg(r.reworked::int) * 100, 1) AS pct_reworked\nFROM r JOIN items i USING (po_number, item_no)\nGROUP BY ALL HAVING count(*) >= 1000\nORDER BY pct_reworked DESC;"],
+  ["Busiest staff (pseudonymised)", "Staff IDs are replaced by stable pseudonyms before data leaves the secure database.",
+   "SELECT actor, count(*) AS events, count(DISTINCT activity) AS kinds_of_task,\n       min(occurred_at)::date AS first_seen, max(occurred_at)::date AS last_seen\nFROM events\nWHERE user_kind = 'person'\nGROUP BY actor\nORDER BY events DESC\nLIMIT 10;"],
+  ["One order line's story", "Every event the system recorded for a single purchase-order line.",
+   "SELECT occurred_at, activity, actor, net_value_eur\nFROM events\nWHERE po_number = '4507024065' AND item_no = 1\nORDER BY occurred_at\nLIMIT 60;"],
+  ["Monthly invoice value", "Invoices recorded each month in 2018 and their value.",
+   "SELECT date_trunc('month', recorded_at)::date AS month, count(*) AS invoices,\n       round(sum(amount_eur) / 1e6, 2) AS value_eur_m\nFROM invoices\nWHERE recorded_at >= '2018-01-01' AND recorded_at < '2019-01-01'\nGROUP BY month ORDER BY month;"],
+];
+let conn;
+
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+
+async function boot() {
+  const bundle = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
+  const workerUrl = URL.createObjectURL(new Blob([`importScripts("${bundle.mainWorker}");`], { type: "text/javascript" }));
+  const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), new Worker(workerUrl));
+  await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
+  conn = await db.connect();
+  for (const t of TABLES) {
+    await db.registerFileURL(`${t}.parquet`, new URL(`p2p-db-${t}.parquet`, location.href).href, duckdb.DuckDBDataProtocol.HTTP, false);
+    await conn.query(`CREATE TABLE ${t} AS SELECT * FROM read_parquet('${t}.parquet')`);
+  }
+  await conn.query(`CREATE VIEW fact_invoice AS
+    SELECT v.*, it.company_id, it.vendor_id, it.item_category, it.spend_area,
+           date_diff('day', coalesce(v.vendor_invoice_date, v.recorded_at::date), v.paid_at::date) AS days_to_pay
+    FROM invoices v JOIN items it USING (po_number, item_no)`);
+  await schema();
+  $("#run").disabled = false;
+  $("#status").textContent = "Ready. Ctrl+Enter also runs the query.";
+  run();
+}
+
+async function schema() {
+  let html = "";
+  for (const t of [...TABLES, "fact_invoice"]) {
+    const cols = (await conn.query(`DESCRIBE ${t}`)).toArray().map((r) => r.toJSON());
+    const n = (await conn.query(`SELECT count(*) AS n FROM ${t}`)).toArray()[0].toJSON().n;
+    html += `<details${t === "invoices" || t === "events" ? " open" : ""}><summary>${t} <small>${Number(n).toLocaleString("en-GB")} rows${t === "fact_invoice" ? " · view" : ""}</small></summary><ul>` +
+      cols.map((c) => `<li data-c="${esc(c.column_name)}"><code>${esc(c.column_name)}</code> ${esc(c.column_type.toLowerCase())}</li>`).join("") + "</ul></details>";
+  }
+  $("#schema").innerHTML = html;
+  $("#schema").querySelectorAll("li").forEach((li) => li.onclick = () => {
+    const ta = $("#sql"), p = ta.selectionStart;
+    ta.value = ta.value.slice(0, p) + li.dataset.c + ta.value.slice(ta.selectionEnd); ta.focus(); ta.selectionStart = ta.selectionEnd = p + li.dataset.c.length;
+  });
+}
+
+async function run() {
+  const sql = $("#sql").value.trim(); if (!sql || !conn) return;
+  $("#run").disabled = true; $("#status").className = ""; $("#status").textContent = "Running…";
+  const t0 = performance.now();
+  try {
+    const res = await conn.query(sql);
+    const ms = performance.now() - t0, cols = res.schema.fields.map((f) => f.name), rows = res.toArray();
+    const kind = Object.fromEntries(res.schema.fields.map((f) => [f.name, String(f.type)]));
+    const shown = rows.slice(0, 500);
+    const fmt = (v) => v == null ? '<span class="note">null</span>' : typeof v === "bigint" ? v.toLocaleString("en-GB")
+      : typeof v === "number" ? (Number.isInteger(v) ? v.toLocaleString("en-GB") : v.toLocaleString("en-GB", { maximumFractionDigits: 2 }))
+      : v instanceof Date ? v.toISOString().replace("T", " ").replace(/\.000Z$|Z$/, "") : esc(v);
+    $("#out").innerHTML = "<table><thead><tr>" + cols.map((c) => `<th>${esc(c)}</th>`).join("") + "</tr></thead><tbody>" +
+      shown.map((r) => { const o = r.toJSON(); return "<tr>" + cols.map((c) => { let v = o[c];
+        if (v != null && /^(Date|Timestamp)/.test(kind[c])) { const d = new Date(Number(v)).toISOString(); v = kind[c].startsWith("Date") || d.endsWith("T00:00:00.000Z") ? d.slice(0, 10) : d.slice(0, 19).replace("T", " "); }
+        return `<td class="${typeof v === "number" || typeof v === "bigint" ? "n" : ""}">${fmt(v)}</td>`; }).join("") + "</tr>"; }).join("") + "</tbody></table>";
+    $("#status").textContent = `${rows.length.toLocaleString("en-GB")} row${rows.length === 1 ? "" : "s"}${rows.length > 500 ? " (first 500 shown)" : ""} in ${ms.toFixed(0)} ms`;
+  } catch (e) {
+    $("#status").className = "err"; $("#status").textContent = String(e.message || e).split("\n")[0];
+  }
+  $("#run").disabled = false;
+}
+
+$("#presets").innerHTML = PRESETS.map((p, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="${i === 0}">${p[0]}</button>`).join("");
+function pick(i) { $("#sql").value = PRESETS[i][2]; $("#explain").textContent = PRESETS[i][1]; document.querySelectorAll("#presets .chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.i == i)); }
+document.querySelectorAll("#presets .chip").forEach((c) => c.onclick = () => { pick(+c.dataset.i); run(); });
+pick(0);
+$("#run").onclick = run;
+$("#sql").addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run(); } });
+
+fetch("p2p-db-evidence.json").then((r) => r.json()).then((ev) => {
+  $("#controls").innerHTML = "<thead><tr><th>Test</th><th>As</th><th>Result</th></tr></thead><tbody>" + ev.controls.map((c) =>
+    `<tr><td>${esc(c.test)}</td><td><code>${esc(c.as)}</code></td><td class="${c.passed ? "ok" : "bad"}">${c.passed ? "Pass" : "Fail"}</td></tr>`).join("") + "</tbody>";
+  const mx = Math.max(...ev.tuning.map((t) => t.before_ms));
+  $("#tuning").innerHTML = ev.tuning.map((t) => `<div><span>${esc(t.query)}</span><b>${t.before_ms} → ${t.after_ms} ms</b>
+    <i style="width:${t.before_ms / mx * 100}%;background:#ff5fa2;opacity:.75"></i><i style="width:${Math.max(.6, t.after_ms / mx * 100)}%;background:#22e4ff"></i></div>`).join("") +
+    `<p class="note">Pink: before. Blue: after. Five indexes, ${esc(ev.index_space)} of extra space.</p>`;
+  const bm = Math.max(...ev.benchmark.map((b) => b.postgres_ms));
+  $("#bench").innerHTML = ev.benchmark.map((b) => `<div><span>${esc(b.query)}</span><b>${(b.postgres_ms / 1000).toFixed(2)} s → ${(b.duckdb_ms / 1000).toFixed(2)} s</b>
+    <i style="width:${b.postgres_ms / bm * 100}%;background:#4f8bff;opacity:.75"></i><i style="width:${Math.max(.6, b.duckdb_ms / bm * 100)}%;background:#2fe0b0"></i></div>`).join("") +
+    `<p class="note">Blue: Postgres. Green: DuckDB. Storage: ${esc(ev.pg_size)} in Postgres, ${ev.parquet_mb} MB as compressed Parquet.</p>`;
+});
+
+boot().catch((e) => { $("#status").className = "err"; $("#status").textContent = "Could not start the database: " + (e.message || e); });
+</script>
+</body>
+</html>
