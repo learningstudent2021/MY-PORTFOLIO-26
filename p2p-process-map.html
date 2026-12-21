@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Purchase-to-Pay Process Map | Mohamed Zishan Rasheed</title>
+  <meta name="description" content="Live process map of a real purchase-to-pay event log (BPI Challenge 2019): 251,270 purchase items, 1.59 million events. Explore the flow, waiting times, rework, 3-way-match checks and the cost of payment delays.">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    main.dash { max-width: 1280px; }
+    .kicker { font-size: .75rem; letter-spacing: .28em; text-transform: uppercase; color: var(--accent-2); margin: 0 0 6px; }
+    .note { font-size: .85rem; color: var(--muted); }
+    .linkrow a { margin-right: 14px; }
+    .g { display: grid; gap: 18px; margin-top: 18px; }
+    .g-map { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
+    .g-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .g-2 { grid-template-columns: 1.25fr 1fr; }
+    .pn { background: linear-gradient(160deg, rgba(23,20,44,.92), rgba(13,11,25,.92)); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; position: relative; overflow: hidden; }
+    .pn h2 { margin: 0 0 4px; font-size: 1rem; color: #fff; }
+    .pn .sub { margin: 0 0 12px; font-size: .82rem; color: var(--muted); }
+    .kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+    .kpi { border: 1px solid var(--border); border-radius: 14px; padding: 14px; background: rgba(17,15,31,.85); }
+    .kpi b { display: block; font-size: 1.6rem; color: var(--accent-2); text-shadow: 0 0 16px rgba(34,228,255,.45); line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .kpi.hot b { color: #ff7ab8; text-shadow: 0 0 16px rgba(255,95,162,.5); }
+    .kpi span { font-size: .78rem; color: var(--muted); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .chip { font: inherit; font-size: .82rem; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: #110f1f; color: var(--muted); cursor: pointer; }
+    .chip small { opacity: .75; margin-left: 4px; }
+    .chip[aria-pressed=true] { background: var(--accent-2); color: #07070d; border-color: var(--accent-2); font-weight: 700; box-shadow: 0 0 18px -4px var(--accent-2); }
+    .ctrl { display: grid; grid-template-columns: 1fr 1fr auto; gap: 14px 22px; align-items: end; margin-bottom: 10px; }
+    .ctrl label { display: flex; justify-content: space-between; font-size: .82rem; font-weight: 600; color: #ddd8f3; margin-bottom: 4px; }
+    .ctrl output { color: var(--accent-2); font-variant-numeric: tabular-nums; }
+    input[type=range] { width: 100%; accent-color: var(--accent); }
+    .seg { display: inline-grid; grid-auto-flow: column; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .seg button { font: inherit; font-size: .78rem; padding: 6px 13px; border: 0; background: #110f1f; color: var(--muted); cursor: pointer; }
+    .seg button[aria-pressed=true] { background: var(--accent); color: #fff; }
+    #mapWrap { position: relative; border: 1px solid var(--border); border-radius: 12px; background: radial-gradient(800px 400px at 50% 0%, rgba(157,107,255,.08), transparent 70%), #0a0914; overflow: hidden; }
+    #map { display: block; width: 100%; height: auto; }
+    .nd rect { fill: rgba(17,15,31,.96); stroke-width: 1.6; }
+    .nd text { font: 600 12px system-ui, sans-serif; fill: #ece9f7; pointer-events: none; }
+    .nd text.n { font: 500 10.5px system-ui, sans-serif; fill: #a19dbb; }
+    .nd { cursor: pointer; }
+    .nd.term rect { fill: #07070d; }
+    .ed { fill: none; stroke-linecap: round; cursor: pointer; transition: opacity .25s; }
+    .el { font: 600 10.5px system-ui, sans-serif; fill: #ece9f7; paint-order: stroke; stroke: #0a0914; stroke-width: 4px; pointer-events: none; }
+    .dim .ed:not(.hl), .dim .el:not(.hl) { opacity: .08; }
+    .dim .nd:not(.hl) { opacity: .3; }
+    .pt { pointer-events: none; }
+    #tip { position: absolute; pointer-events: none; background: rgba(7,7,13,.95); border: 1px solid var(--accent); border-radius: 10px; padding: 8px 11px; font-size: .8rem; line-height: 1.45; color: #ece9f7; opacity: 0; transition: opacity .15s; max-width: 300px; z-index: 5; box-shadow: 0 0 22px -6px var(--accent); }
+    #tip b { color: var(--accent-2); }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .76rem; color: var(--muted); margin-top: 8px; align-items: center; }
+    .legend i { display: inline-block; width: 26px; height: 6px; border-radius: 3px; margin-right: 6px; vertical-align: 1px; }
+    #detail { font-size: .88rem; }
+    #detail .big { font-size: 1.05rem; color: #fff; font-weight: 700; margin-bottom: 6px; }
+    #detail dl { display: grid; grid-template-columns: auto auto; gap: 4px 12px; margin: 8px 0 0; }
+    #detail dt { color: var(--muted); } #detail dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+    .vlist { list-style: none; padding: 0; margin: 0; max-height: 520px; overflow: auto; }
+    .vlist li { margin: 0 0 6px; }
+    .vlist button { width: 100%; text-align: left; font: inherit; font-size: .78rem; color: #ddd8f3; background: #110f1f; border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px; cursor: pointer; position: relative; overflow: hidden; }
+    .vlist button i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, rgba(157,107,255,.35), rgba(34,228,255,.15)); z-index: 0; }
+    .vlist button span { position: relative; z-index: 1; display: block; }
+    .vlist button b { color: var(--accent-2); }
+    .vlist button[aria-pressed=true] { border-color: var(--accent-2); box-shadow: 0 0 16px -4px var(--accent-2); }
+    .steps { display: block; color: var(--muted); font-size: .72rem; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    svg.ch { width: 100%; height: auto; display: block; overflow: visible; }
+    .ax { font: 11px system-ui, sans-serif; fill: #a19dbb; }
+    .vl { font: 600 11.5px system-ui, sans-serif; fill: #ece9f7; }
+    table.cmp { font-size: .82rem; margin: 0; }
+    table.cmp td:first-child { max-width: 220px; }
+    .bad { color: #ff7ab8; } .ok { color: #2fe0b0; }
+    .sim label { display: flex; justify-content: space-between; font-size: .84rem; font-weight: 600; margin: 10px 0 2px; color: #ddd8f3; }
+    .sim output { color: var(--accent-2); font-variant-numeric: tabular-nums; }
+    .costs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+    .costs div { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: #110f1f; }
+    .costs b { display: block; font-size: 1.35rem; color: #fff; font-variant-numeric: tabular-nums; }
+    .costs span { font-size: .76rem; color: var(--muted); }
+    .costs .tot { grid-column: 1 / -1; border-color: #ff5fa2; box-shadow: 0 0 24px -8px #ff5fa2; }
+    .costs .tot b { color: #ff7ab8; font-size: 1.8rem; }
+    .reset { font: inherit; font-size: .76rem; color: var(--accent-2); background: none; border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; cursor: pointer; margin-top: 10px; }
+    @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, 1fr); } .g-map, .g-3, .g-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .kpis { grid-template-columns: 1fr 1fr; } .ctrl { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">Zishan Rasheed</a>
+    <nav aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="projects.html" aria-current="page">Projects</a>
+      <a href="articles.html">Articles</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <main class="dash">
+    <p class="kicker">Live process map · Purchase-to-pay</p>
+    <h1 class="gradient">Purchase-to-Pay Process Map</h1>
+    <p class="lead">The real 2018 purchasing log of a multinational paints and coatings company: every purchase item from order to payment. Pick a flow, then follow the paths, the waits and the money.</p>
+    <p class="linkrow note"><a href="p2p-process-mining.html">Read the case study</a><a href="https://github.com/learningstudent2021/p2p-process-mining">Code and data on GitHub</a>Data: BPI Challenge 2019, 4TU.ResearchData (CC BY 4.0)</p>
+
+    <div class="chips" id="cats" role="group" aria-label="Item category"></div>
+
+    <section class="kpis" id="kpis" aria-label="Key figures"></section>
+
+    <div class="g g-map">
+      <section class="pn">
+        <h2>Process map</h2>
+        <p class="sub" id="mapSub">Each box is a step; each line is one step directly following another. Hover for detail, click to pin it.</p>
+        <div class="ctrl">
+          <div><label for="nAct">Steps shown <output id="nActO"></output></label><input type="range" id="nAct" min="4" max="42" value="10"></div>
+          <div><label for="nPath">Paths shown <output id="nPathO"></output></label><input type="range" id="nPath" min="0" max="100" value="35"></div>
+          <div class="seg" role="group" aria-label="Map view"><button type="button" data-m="freq" aria-pressed="true">Volume</button><button type="button" data-m="time" aria-pressed="false">Waiting time</button></div>
+        </div>
+        <div id="mapWrap"><svg id="map" role="img" aria-label="Process map"></svg><div id="tip"></div></div>
+        <div class="legend" id="legend"></div>
+      </section>
+      <aside class="g" style="margin-top:0">
+        <section class="pn" id="detailPn">
+          <h2>Selected</h2>
+          <div id="detail"><p class="note">Click a step or a path on the map. The busiest path is selected to start.</p></div>
+        </section>
+        <section class="pn">
+          <h2>Most common paths (variants)</h2>
+          <p class="sub" id="varSub"></p>
+          <ul class="vlist" id="variants"></ul>
+          <button type="button" class="reset" id="clearVar">Clear highlight</button>
+        </section>
+      </aside>
+    </div>
+
+    <div class="g g-3">
+      <section class="pn">
+        <h2>Where the time goes</h2>
+        <p class="sub">Median days between milestones; the faint bar runs to the 75th percentile.</p>
+        <svg class="ch" id="stages" viewBox="0 0 380 260"></svg>
+      </section>
+      <section class="pn">
+        <h2>Payment runs</h2>
+        <p class="sub">Invoices paid by weekday, all flows.</p>
+        <svg class="ch" id="week" viewBox="0 0 380 260"></svg>
+      </section>
+      <section class="pn">
+        <h2>Rework and manual releases</h2>
+        <p class="sub">Share of items with at least one change or cancellation, and with a payment block released by hand.</p>
+        <svg class="ch" id="rework" viewBox="0 0 380 260"></svg>
+      </section>
+    </div>
+
+    <div class="g g-2">
+      <section class="pn">
+        <h2>3-way match checks</h2>
+        <p class="sub">Checked on the order of events in each item. Value matching is not possible from this log (see notes).</p>
+        <table class="cmp" id="comp"></table>
+      </section>
+      <section class="pn sim">
+        <h2>Cost of delay calculator</h2>
+        <p class="sub">What payment delays could cost under EU late-payment rules, plus the staff time spent on rework. Defaults are the sourced 2018 figures; move them to test the assumptions.</p>
+        <label for="term">Payment term (days) <output id="termO"></output></label><input type="range" id="term" min="14" max="120" step="1" value="60">
+        <label for="rate">Late-payment interest a year <output id="rateO"></output></label><input type="range" id="rate" min="0" max="15" step="0.5" value="8">
+        <label for="fee">Fixed fee per late invoice <output id="feeO"></output></label><input type="range" id="fee" min="0" max="100" step="5" value="40">
+        <label for="mins">Staff minutes per manual fix <output id="minsO"></output></label><input type="range" id="mins" min="0" max="60" step="1" value="10">
+        <label for="wage">Labour cost per hour <output id="wageO"></output></label><input type="range" id="wage" min="15" max="60" step="0.1" value="35.9">
+        <div class="costs" id="costs"></div>
+        <button type="button" class="reset" id="resetCost">Reset to sourced defaults</button>
+      </section>
+    </div>
+
+    <section class="pn" style="margin-top:18px">
+      <h2>Notes</h2>
+      <p class="note"><b>Data:</b> BPI Challenge 2019 (van Dongen, 2019), 4TU.ResearchData, DOI 10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1. One case is one purchase-order item. 82 items with impossible dates (e.g. 1948) and 382 items ordered in 2019 are left out, leaving 251,270 items and 1,591,969 events.</p>
+      <p class="note"><b>Payment timing:</b> each vendor invoice is paired with the next payment ("Clear Invoice") on the same item, in date order. The clock starts at the invoice date, or at goods receipt if the goods arrived later (EU Directive 2011/7/EU, Art. 3). Agreed payment terms are not in the log, so the term is a setting: 60 days is the longest the Directive allows between businesses without an express agreement; 30 days applies when no term is agreed. 30,228 invoices still unpaid at the end of the log are not priced.</p>
+      <p class="note"><b>Cost defaults:</b> 8% a year is the Dutch statutory commercial interest rate in 2018 (ECB main refinancing rate 0% plus 8 points). €40 is the Directive's fixed recovery fee per late invoice. €35.90 is Eurostat's 2018 hourly labour cost for the Netherlands. 10 minutes per manual fix is an assumption. The interest and fees are what suppliers could claim, not what the company paid; paying later also keeps cash in the business, which is not counted here.</p>
+      <p class="note"><b>Compliance:</b> the log records the item's cumulative net value, not separate goods-receipt and invoice amounts, so the checks test the order and count of events. A flag means "needs review", not proven error.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; Mohamed Zishan Rasheed</p>
+  </footer>
+
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var V = "#9d6bff", C = "#22e4ff", B = "#4f8bff", G = "#2fe0b0", HOT = "#ff5fa2", INK = "#6e6a9c";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var D, cat = "All", mode = "freq", sel = null, varHL = null, pinned = false;
+  var $ = function (s) { return document.querySelector(s); };
+  function mk(tag, a, p, txt) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; if (p) p.appendChild(e); return e; }
+  var fmt = function (n) { return Math.round(n).toLocaleString("en-GB"); };
+  var k = function (n) { return n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + "k" : String(n); };
+  var eur = function (v) { return v >= 1e6 ? "€" + (v / 1e6).toFixed(2) + "M" : v >= 1e3 ? "€" + Math.round(v / 1e3).toLocaleString("en-GB") + "k" : "€" + Math.round(v); };
+  var dur = function (h) { return h < 1 ? Math.round(h * 60) + " min" : h < 48 ? h.toFixed(h < 10 ? 1 : 0) + " h" : (h / 24).toFixed(h < 240 ? 1 : 0) + " days"; };
+  var pct = function (x, d) { return (x * 100).toFixed(d == null ? 1 : d) + "%"; };
+  var SHORT = { "3-way, invoice before GR": "3-way, invoice before goods", "3-way, invoice after GR": "3-way, invoice after goods", "2-way match": "2-way match", "Consignment": "Consignment", "All": "All items" };
+
+  fetch("p2p-map-data.json").then(function (r) { return r.json(); }).then(function (d) { D = d; init(); });
+
+  function init() {
+    var box = $("#cats");
+    D.categories.forEach(function (c) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.c = c;
+      b.innerHTML = SHORT[c] + "<small>" + k(D.graphs[c].cases) + "</small>"; b.setAttribute("aria-pressed", c === cat);
+      b.onclick = function () { cat = c; box.querySelectorAll(".chip").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.c === c); }); varHL = null; sel = null; pinned = false; renderAll(); };
+      box.appendChild(b);
+    });
+    $("#nAct").oninput = function () { drawMap(); };
+    $("#nPath").oninput = function () { drawMap(); };
+    document.querySelectorAll(".seg button").forEach(function (b) { b.onclick = function () { mode = b.dataset.m; document.querySelectorAll(".seg button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); drawMap(); }; });
+    $("#clearVar").onclick = function () { varHL = null; drawVariants(); drawMap(); };
+    ["term", "rate", "fee", "mins", "wage"].forEach(function (id) { $("#" + id).oninput = cost; });
+    $("#resetCost").onclick = function () { var a = D.assumptions; $("#term").value = a.payment_term_days; $("#rate").value = a.late_interest * 100; $("#fee").value = a.flat_fee_eur; $("#mins").value = a.minutes_per_touch; $("#wage").value = a.labour_eur_per_hour; cost(); };
+    renderAll();
+    var lastNarrow = $("#mapWrap").clientWidth < 600;
+    window.addEventListener("resize", function () { var nw = $("#mapWrap").clientWidth < 600; if (nw !== lastNarrow) { lastNarrow = nw; drawMap(); } });
+    if (!reduce) requestAnimationFrame(tick);
+  }
+
+  function renderAll() { kpis(); drawMap(); drawVariants(); stages(); week(); rework(); comp(); cost(); }
+
+  function stage(name) { return D.stages.filter(function (s) { return s.category === cat && s.stage === name; })[0]; }
+  function kpis() {
+    var g = D.graphs[cat], rw = D.rework.filter(function (r) { return r.category === cat; })[0];
+    var any = D.compliance.filter(function (r) { return r.category === cat && r.check.indexOf("ANY") === 0; })[0];
+    var ev = g.nodes.reduce(function (s, n) { return s + n[1]; }, 0);
+    var st = stage("PO created → first payment"), q = stage("Invoice recorded → invoice cleared (paid)");
+    var items = [
+      [k(g.cases), "purchase items"], [k(ev), "events"],
+      [st ? Math.round(st.median_days) + " d" : "n/a", "median, order to first payment"],
+      [q ? Math.round(q.median_days) + " d" : "n/a", "median, invoice recorded to paid"],
+      [pct(rw.rework_rate, 0), "of items reworked"],
+      [any ? pct(1 - any.violation_rate) : "n/a", "of invoiced items pass all checks", any && any.violation_rate > .03]
+    ];
+    $("#kpis").innerHTML = items.map(function (x) { return '<div class="kpi' + (x[2] ? " hot" : "") + '"><b>' + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("");
+  }
+
+  /* ---------------- process map ---------------- */
+  var EDGES = [], W = 820;
+  function drawMap() {
+    var narrow = $("#mapWrap").clientWidth < 600; W = narrow ? 430 : 820;
+    var g = D.graphs[cat], nA = +$("#nAct").value, pP = +$("#nPath").value / 100;
+    var nodes = g.nodes.slice().sort(function (a, b) { return b[2] - a[2]; });
+    nA = Math.min(nA, nodes.length); $("#nAct").max = nodes.length;
+    var vis = {};
+    nodes.slice(0, nA).forEach(function (n) { vis[n[0]] = { name: n[0], ev: n[1], cases: n[2] }; });
+    if (varHL) varHL.split(" → ").forEach(function (a) { var n = nodes.filter(function (x) { return x[0] === a; })[0]; if (n) vis[a] = { name: a, ev: n[1], cases: n[2] }; });
+    $("#nActO").textContent = Object.keys(vis).length + " of " + nodes.length;
+    // edges between visible steps
+    var cand = g.edges.filter(function (e) { return (vis[e[0]] || e[0] === "▶ Start") && (vis[e[1]] || e[1] === "■ End"); });
+    cand.sort(function (a, b) { return b[2] - a[2]; });
+    var keep = {}, nKeep = Math.max(1, Math.ceil(pP * cand.length));
+    cand.slice(0, nKeep).forEach(function (e) { keep[e[0] + "|" + e[1]] = 1; });
+    var bestIn = {}, bestOut = {};
+    cand.forEach(function (e) { if (!bestOut[e[0]]) bestOut[e[0]] = e; if (!bestIn[e[1]]) bestIn[e[1]] = e; });
+    Object.keys(vis).forEach(function (a) { if (bestIn[a]) keep[bestIn[a][0] + "|" + a] = 1; if (bestOut[a]) keep[a + "|" + bestOut[a][1]] = 1; });
+    var hlPairs = {};
+    if (varHL) { var s = ["▶ Start"].concat(varHL.split(" → "), ["■ End"]); for (var i = 0; i < s.length - 1; i++) { hlPairs[s[i] + "|" + s[i + 1]] = 1; keep[s[i] + "|" + s[i + 1]] = 1; } }
+    var edges = cand.filter(function (e) { return keep[e[0] + "|" + e[1]]; });
+    $("#nPathO").textContent = edges.length + " of " + cand.length;
+    vis["▶ Start"] = { name: "▶ Start", cases: g.cases, term: 1 }; vis["■ End"] = { name: "■ End", cases: g.cases, term: 1 };
+
+    // layered layout from typical position in the item's life
+    var pos = function (a) { return a === "▶ Start" ? -1 : a === "■ End" ? 2 : D.position[a]; };
+    var acts = Object.keys(vis).filter(function (a) { return !vis[a].term; }).sort(function (a, b) { return pos(a) - pos(b); });
+    var rows = [["▶ Start"]], cur = [], start = null, perRow = W < 600 ? 2 : 3;
+    acts.forEach(function (a) {
+      if (cur.length && (pos(a) - start > .06 || cur.length >= perRow)) { rows.push(cur); cur = []; }
+      if (!cur.length) start = pos(a); cur.push(a);
+    });
+    if (cur.length) rows.push(cur); rows.push(["■ End"]);
+    var NW = narrow ? 168 : 186, NH = 40, RG = 84, top = 34, H = top * 2 + (rows.length - 1) * RG + NH;
+    rows.forEach(function (r, ri) {
+      r.sort(function (a, b) { return vis[b].cases - vis[a].cases; });
+      var order = []; r.forEach(function (a, i) { if (i % 2) order.unshift(a); else order.push(a); });
+      if (r.length === 2) order = r;
+      order.forEach(function (a, i) {
+        var n = vis[a]; n.row = ri; n.x = W / 2 + (i - (order.length - 1) / 2) * (NW + (narrow ? 26 : 52)); n.y = top + ri * RG; n.w = n.term ? 96 : NW;
+      });
+    });
+    var svg = $("#map"); svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.innerHTML = "";
+    var defs = mk("defs", {}, svg);
+    [["aC", C], ["aV", V], ["aH", HOT], ["aG", G], ["aI", INK]].forEach(function (m) {
+      var mm = mk("marker", { id: m[0], viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 9, markerHeight: 9, markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" }, defs);
+      mk("path", { d: "M0,0 L10,5 L0,10 z", fill: m[1] }, mm);
+    });
+    var gl = mk("filter", { id: "glw", x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs);
+    mk("feGaussianBlur", { stdDeviation: 3, result: "b" }, gl); var fm = mk("feMerge", {}, gl); mk("feMergeNode", { in: "b" }, fm); mk("feMergeNode", { in: "SourceGraphic" }, fm);
+    var root = mk("g", { class: varHL ? "dim" : "" }, svg);
+    var gE = mk("g", {}, root), gL = mk("g", {}, root), gP = mk("g", {}, root), gN = mk("g", {}, root);
+    var maxT = Math.max.apply(null, edges.map(function (e) { return e[2]; }).concat([1]));
+    var tcol = function (h) { var d = h / 24; return d < 1 ? [C, "aC"] : d < 7 ? [B, "aC"] : d < 21 ? [V, "aV"] : [HOT, "aH"]; };
+    EDGES = [];
+    edges.forEach(function (e, idx) {
+      var a = vis[e[0]], b = vis[e[1]], d, lx, ly;
+      var wdt = 1.2 + 9 * Math.sqrt(e[2] / maxT);
+      if (a === b) {
+        var x0 = a.x + a.w / 2, y0 = a.y + NH / 2;
+        d = "M" + x0 + "," + (y0 - 8) + " C" + (x0 + 46) + "," + (y0 - 34) + " " + (x0 + 46) + "," + (y0 + 34) + " " + x0 + "," + (y0 + 8); lx = x0 + 40; ly = y0;
+      } else if (b.row > a.row) {
+        var x1 = a.x, y1 = a.y + NH, x2 = b.x, y2 = b.y, dy = (y2 - y1) * .5;
+        d = "M" + x1 + "," + y1 + " C" + x1 + "," + (y1 + dy) + " " + x2 + "," + (y2 - dy) + " " + x2 + "," + (y2 - 3); lx = (x1 + x2) / 2; ly = (y1 + y2) / 2;
+      } else {
+        var side = (a.x + b.x) / 2 >= W / 2 ? 1 : -1, sx = a.x + side * a.w / 2, ex = b.x + side * b.w / 2, sy = a.y + NH / 2, ey = b.y + NH / 2;
+        var bulge = side * (60 + 18 * (a.row - b.row));
+        d = "M" + sx + "," + sy + " C" + (sx + bulge) + "," + sy + " " + (ex + bulge) + "," + ey + " " + (ex + side * 4) + "," + ey; lx = (sx + ex) / 2 + bulge * .75; ly = (sy + ey) / 2;
+      }
+      var col = mode === "freq" ? [C, "aC"] : tcol(e[4]);
+      if (e[0] === "▶ Start" || e[1] === "■ End") col = mode === "freq" ? [INK, "aI"] : [INK, "aI"];
+      var hl = hlPairs[e[0] + "|" + e[1]] ? " hl" : "";
+      var p = mk("path", { d: d, class: "ed" + hl, stroke: col[0], "stroke-width": wdt, "stroke-opacity": .55, "marker-end": "url(#" + col[1] + ")" }, gE);
+      var hit = mk("path", { d: d, class: "ed" + hl, stroke: "transparent", "stroke-width": Math.max(12, wdt + 8) }, gE);
+      var ob = { e: e, p: p, len: 0, col: col[0], n: Math.max(1, Math.min(5, Math.round(Math.log10(e[2] + 1)))), pts: [] };
+      hit.addEventListener("mousemove", function (ev) { tip(ev, edgeTip(e)); });
+      hit.addEventListener("mouseleave", untip);
+      hit.addEventListener("click", function () { pinned = true; detailEdge(e); });
+      if ((idx < 14 || hl) && !(mode === "time" && (e[0] === "▶ Start" || e[1] === "■ End"))) {
+        var lab = mode === "freq" ? k(e[2]) : dur(e[4]);
+        mk("text", { x: lx, y: ly, class: "el" + hl, "text-anchor": "middle" }, gL, lab);
+      }
+      if (!reduce) for (var j = 0; j < ob.n; j++) ob.pts.push(mk("circle", { r: 2.6, fill: "#fff", class: "pt", filter: "url(#glw)", opacity: 0 }, gP));
+      EDGES.push(ob);
+    });
+    EDGES.forEach(function (o) { o.len = o.p.getTotalLength(); });
+    Object.keys(vis).forEach(function (a) {
+      var n = vis[a], hl = varHL && (n.term || varHL.split(" → ").indexOf(a) >= 0) ? " hl" : "";
+      var gg = mk("g", { class: "nd" + (n.term ? " term" : "") + hl, transform: "translate(" + (n.x - n.w / 2) + "," + n.y + ")" }, gN);
+      var share = n.cases / g.cases;
+      mk("rect", { width: n.w, height: NH, rx: n.term ? 20 : 10, stroke: n.term ? INK : share > .5 ? C : share > .1 ? V : B, filter: share > .5 && !n.term ? "url(#glw)" : null }, gg);
+      var lim = narrow && !n.term ? 24 : 27, label = a.length > lim ? a.slice(0, lim - 1) + "…" : a;
+      mk("text", { x: n.w / 2, y: n.term ? 25 : 17, "text-anchor": "middle" }, gg, label);
+      if (!n.term) mk("text", { x: n.w / 2, y: 32, "text-anchor": "middle", class: "n" }, gg, k(n.ev) + " events · " + pct(share, 0) + " of items");
+      gg.addEventListener("mousemove", function (ev) { tip(ev, nodeTip(n)); });
+      gg.addEventListener("mouseleave", untip);
+      gg.addEventListener("click", function () { pinned = true; detailNode(n); });
+    });
+    legend();
+    if (!pinned && edges.length) { var best = edges.filter(function (e) { return e[0] !== "▶ Start" && e[1] !== "■ End"; })[0]; if (best) detailEdge(best); }
+  }
+  function legend() {
+    $("#legend").innerHTML = mode === "freq"
+      ? '<span><i style="background:' + C + '"></i>thicker = more items take this path</span><span>Labels: number of times the path was taken</span>'
+      : '<span><i style="background:' + C + '"></i>under 1 day</span><span><i style="background:' + B + '"></i>1 to 7 days</span><span><i style="background:' + V + '"></i>1 to 3 weeks</span><span><i style="background:' + HOT + '"></i>3 weeks or more</span><span>Labels: median wait</span>';
+  }
+  var t0 = performance.now();
+  function tick(now) {
+    var t = (now - t0) / 1000;
+    EDGES.forEach(function (o) {
+      if (!o.pts.length) return;
+      var sp = mode === "time" ? .55 / (1 + Math.log10(1 + o.e[4])) : .32;
+      o.pts.forEach(function (c, j) {
+        var f = (t * sp + j / o.pts.length) % 1, q = o.p.getPointAtLength(f * o.len);
+        c.setAttribute("cx", q.x); c.setAttribute("cy", q.y); c.setAttribute("fill", o.col); c.setAttribute("opacity", (varHL && o.p.classList.contains("hl") === false ? .05 : .9) * Math.sin(f * Math.PI));
+      });
+    });
+    requestAnimationFrame(tick);
+  }
+  function edgeTip(e) { return "<b>" + e[0] + " → " + e[1] + "</b><br>" + fmt(e[2]) + " times, in " + fmt(e[3]) + " items<br>Median wait " + dur(e[4]) + " · mean " + dur(e[5]); }
+  function nodeTip(n) { return n.term ? "<b>" + n.name + "</b>" : "<b>" + n.name + "</b><br>" + fmt(n.ev) + " events in " + fmt(n.cases) + " items (" + pct(n.cases / D.graphs[cat].cases) + ")"; }
+  function tip(ev, html) { var t = $("#tip"), r = $("#mapWrap").getBoundingClientRect(); t.innerHTML = html; t.style.opacity = 1; var x = ev.clientX - r.left + 14, y = ev.clientY - r.top + 14; if (x > r.width - 280) x -= 300; t.style.left = x + "px"; t.style.top = y + "px"; }
+  function untip() { $("#tip").style.opacity = 0; }
+  function detailEdge(e) {
+    $("#detail").innerHTML = '<div class="big">' + e[0] + " → " + e[1] + "</div><dl><dt>Times taken</dt><dd>" + fmt(e[2]) + "</dd><dt>Items</dt><dd>" + fmt(e[3]) + " (" + pct(e[3] / D.graphs[cat].cases) + ")</dd><dt>Median wait</dt><dd>" + dur(e[4]) + "</dd><dt>Mean wait</dt><dd>" + dur(e[5]) + "</dd><dt>Total waiting</dt><dd>" + fmt(e[6]) + " item-days</dd></dl>";
+  }
+  function detailNode(n) {
+    if (n.term) return;
+    var g = D.graphs[cat], ins = g.edges.filter(function (e) { return e[1] === n.name && e[0] !== n.name; }).sort(function (a, b) { return b[2] - a[2]; }).slice(0, 3);
+    var outs = g.edges.filter(function (e) { return e[0] === n.name && e[1] !== n.name; }).sort(function (a, b) { return b[2] - a[2]; }).slice(0, 3);
+    var li = function (arr, f) { return arr.map(function (e) { return "<li>" + f(e) + " <span class='note'>(" + k(e[2]) + ", median " + dur(e[4]) + ")</span></li>"; }).join(""); };
+    $("#detail").innerHTML = '<div class="big">' + n.name + "</div><dl><dt>Events</dt><dd>" + fmt(n.ev) + "</dd><dt>Items</dt><dd>" + fmt(n.cases) + " (" + pct(n.cases / g.cases) + ")</dd><dt>Repeats per item</dt><dd>" + (n.ev / n.cases).toFixed(2) + "</dd></dl>" +
+      "<p class='note' style='margin:10px 0 2px'>Usually comes after</p><ul>" + li(ins, function (e) { return e[0]; }) + "</ul><p class='note' style='margin:6px 0 2px'>Usually followed by</p><ul>" + li(outs, function (e) { return e[1]; }) + "</ul>";
+  }
+
+  function drawVariants() {
+    var g = D.graphs[cat], v = g.variants, mx = v.length ? v[0][1] : 1, cov = v.reduce(function (s, x) { return s + x[1]; }, 0);
+    $("#varSub").textContent = "The " + v.length + " most common complete paths cover " + pct(cov / g.cases, 0) + " of " + SHORT[cat].toLowerCase() + ". Click one to trace it on the map.";
+    $("#variants").innerHTML = "";
+    v.forEach(function (x, i) {
+      var li = document.createElement("li"), b = document.createElement("button"); b.type = "button";
+      var steps = x[0].split(" → ");
+      b.innerHTML = '<i style="width:' + (x[1] / mx * 100) + '%"></i><span><b>#' + (i + 1) + "</b> · " + fmt(x[1]) + " items (" + pct(x[1] / g.cases) + ") · " + steps.length + " steps<span class='steps'>" + steps.join(" → ") + "</span></span>";
+      b.title = x[0]; b.setAttribute("aria-pressed", varHL === x[0]);
+      b.onclick = function () { varHL = varHL === x[0] ? null : x[0]; drawVariants(); drawMap(); };
+      li.appendChild(b); $("#variants").appendChild(li);
+    });
+  }
+
+  function hbars(svgSel, rows, opts) {
+    var s = $(svgSel); s.innerHTML = ""; var mx = opts.max || Math.max.apply(null, rows.map(function (r) { return Math.max(r.v, r.w || 0); })) * 1.1 || 1;
+    var x0 = opts.x0 || 150, bw = 380 - x0 - 46, rh = Math.min(38, 236 / Math.max(rows.length, 1));
+    s.setAttribute("viewBox", "0 0 380 " + (rows.length * rh + 20));
+    rows.forEach(function (r, i) {
+      var y = 10 + i * rh;
+      var words = r.l.split(" "), line1 = "", line2 = "";
+      words.forEach(function (w) { if ((line1 + " " + w).length < 24 && !line2) line1 += (line1 ? " " : "") + w; else line2 += (line2 ? " " : "") + w; });
+      mk("text", { x: 0, y: y + (line2 ? 11 : 16), class: "ax" }, s, line1); if (line2) mk("text", { x: 0, y: y + 24, class: "ax" }, s, line2);
+      if (r.w) mk("rect", { x: x0, y: y + 5, width: bw * r.w / mx, height: rh - 16, rx: 4, fill: r.c || V, opacity: .22 }, s);
+      mk("rect", { x: x0, y: y + 5, width: Math.max(2, bw * r.v / mx), height: rh - 16, rx: 4, fill: r.c || V }, s);
+      mk("text", { x: x0 + bw * Math.max(r.v, r.w || 0) / mx + 6, y: y + rh / 2 + 3, class: "vl" }, s, r.t);
+    });
+  }
+  function stages() {
+    var names = [["PO created → goods received", "Order to goods"], ["Goods received → invoice recorded", "Goods to invoice booked"], ["Vendor invoice date → invoice recorded", "Invoice date to booked"], ["Invoice recorded → invoice cleared (paid)", "Invoice booked to paid"], ["PO created → first payment", "Order to first payment"]];
+    var rows = names.map(function (n) { var s = stage(n[0]); return s ? { l: n[1], v: s.median_days, w: s.p75_days, t: Math.round(s.median_days) + " d", c: n[0].indexOf("cleared") > 0 ? HOT : n[0].indexOf("first payment") > 0 ? V : C } : null; }).filter(Boolean);
+    if (!rows.length) { $("#stages").innerHTML = ""; mk("text", { x: 0, y: 30, class: "ax" }, $("#stages"), "Consignment items have no invoices in this log."); return; }
+    hbars("#stages", rows, { x0: 150 });
+  }
+  function week() {
+    var days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], tot = days.reduce(function (s, d) { return s + (D.weekday[d] || 0); }, 0);
+    hbars("#week", days.map(function (d) { var v = D.weekday[d] || 0; return { l: d, v: v, t: pct(v / tot, 0), c: d === "Thursday" ? HOT : B }; }), { x0: 90 });
+  }
+  function rework() {
+    var rows = D.rework.map(function (r) { return [{ l: SHORT[r.category] + ": reworked", v: r.rework_rate, t: pct(r.rework_rate, 0), c: r.category === cat ? V : "#3b3366" }, { l: "  block released", v: r.block_release_rate, t: pct(r.block_release_rate, 0), c: r.category === cat ? C : "#23485a" }]; });
+    var flat = [].concat.apply([], rows).filter(function (r, i) { return !(i % 2 === 1 && D.rework[(i - 1) / 2].category === "2-way match") && !(i % 2 === 1 && D.rework[(i - 1) / 2].category === "Consignment"); });
+    hbars("#rework", flat, { x0: 170, max: 1.15 });
+  }
+  function comp() {
+    var rows = D.compliance.filter(function (r) { return r.category === cat; });
+    if (!rows.length) { $("#comp").innerHTML = "<tr><td>No checks apply.</td></tr>"; return; }
+    $("#comp").innerHTML = "<thead><tr><th>Check</th><th>Items checked</th><th>Flagged</th><th>Rate</th></tr></thead><tbody>" + rows.map(function (r) {
+      var any = r.check.indexOf("ANY") === 0, cls = r.violations ? "bad" : "ok";
+      return "<tr" + (any ? " style='font-weight:700'" : "") + "><td>" + (any ? "Breaks at least one rule" : r.check) + "</td><td>" + fmt(r.cases_checked) + "</td><td class='" + cls + "'>" + fmt(r.violations) + "</td><td class='" + cls + "'>" + pct(r.violation_rate, r.violation_rate < .01 ? 2 : 1) + "</td></tr>";
+    }).join("") + "</tbody>";
+  }
+  function cost() {
+    var term = +$("#term").value, rate = +$("#rate").value / 100, fee = +$("#fee").value, mins = +$("#mins").value, wage = +$("#wage").value;
+    $("#termO").textContent = term + " days"; $("#rateO").textContent = rate * 100 + "%"; $("#feeO").textContent = "€" + fee; $("#minsO").textContent = mins + " min"; $("#wageO").textContent = "€" + wage.toFixed(2);
+    var h = D.payments[cat] || [], n = 0, late = 0, interest = 0, lateVal = 0;
+    h.forEach(function (r) { n += r[1]; if (r[0] >= term) { late += r[1]; lateVal += r[2]; interest += rate / 365 * (r[3] - term * r[2]); } });
+    var t = D.touches[cat] || {}, touches = 0; for (var a in t) touches += t[a];
+    var handling = touches * mins / 60 * wage, fees = late * fee;
+    $("#costs").innerHTML = n ? '<div><b>' + pct(late / n, 0) + '</b><span>' + fmt(late) + " of " + fmt(n) + " paid invoices past " + term + " days</span></div>" +
+      "<div><b>" + eur(interest) + "</b><span>interest suppliers could claim</span></div><div><b>" + eur(fees) + "</b><span>fixed fees they could claim</span></div>" +
+      "<div><b>" + eur(handling) + "</b><span>staff time on " + fmt(touches) + " manual fixes</span></div>" +
+      '<div class="tot"><b>' + eur(interest + fees + handling) + "</b><span>cost of delay and rework, " + SHORT[cat].toLowerCase() + ", 2018</span></div>"
+      : '<div class="tot"><b>' + eur(handling) + "</b><span>No invoices are paid on consignment items. Staff time on " + fmt(touches) + " manual fixes only.</span></div>";
+  }
+})();
+</script>
+<script src="motion.js" defer></script>
+</body>
+</html>

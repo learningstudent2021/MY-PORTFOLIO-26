@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order to Payment: Purchase-to-Pay Process Mining | Mohamed Zishan Rasheed</title>
+  <meta name="description" content="Case study: process mining on the real BPI Challenge 2019 purchase-to-pay log (251,270 items, 1.59M events): the actual flow, bottlenecks, rework, 3-way-match compliance and the cost of payment delays.">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { overflow-x: hidden; }
+    main.story { max-width: none; padding: 0; }
+    :root { --v: #9d6bff; --c: #22e4ff; --b: #4f8bff; --g: #2fe0b0; --ink: #6e6a9c; }
+
+    /* progress + slide navigator */
+    #prog { position: fixed; left: 0; top: 0; height: 3px; width: 0; z-index: 20; background: linear-gradient(90deg, var(--c), var(--v)); box-shadow: 0 0 12px var(--v); }
+    #dots { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); z-index: 15; display: flex; flex-direction: column; gap: 10px; }
+    #dots a { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--ink); display: block; position: relative; transition: all .3s; }
+    #dots a.on { background: var(--v); border-color: var(--v); box-shadow: 0 0 12px var(--v); transform: scale(1.3); }
+    #dots a span { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: .75rem; color: var(--muted); background: rgba(7,7,13,.9); padding: 3px 8px; border-radius: 6px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+    #dots a:hover span, #dots a:focus span { opacity: 1; }
+    #counter { position: fixed; left: 18px; bottom: 16px; z-index: 15; font-size: .8rem; color: var(--muted); letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+    #counter b { color: #fff; font-size: 1.1rem; }
+
+    /* hero */
+    .hero { position: relative; height: 100vh; min-height: 560px; display: grid; place-items: center; text-align: center; overflow: hidden; }
+    .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .hero .inner { position: relative; max-width: 900px; padding: 40px 24px; }
+    .hero .inner::before { content: ""; position: absolute; inset: -60px -40px; z-index: -1; background: radial-gradient(ellipse at center, rgba(7,7,13,.92) 35%, rgba(7,7,13,.6) 60%, transparent 75%); }
+    .kicker { font-size: .8rem; letter-spacing: .3em; text-transform: uppercase; color: var(--c); }
+    .hero h1 { font-size: clamp(2.2rem, 5.6vw, 4.4rem); line-height: 1.05; margin: 14px 0 18px; background: linear-gradient(90deg, #fff, #cbb8ff 40%, var(--c)); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+    .hero .sub { font-size: clamp(1rem, 1.8vw, 1.25rem); color: var(--muted); max-width: 720px; margin: 0 auto; }
+    .hero .by { margin-top: 22px; font-size: .85rem; color: var(--muted); }
+    .scroll-cue { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); font-size: .75rem; letter-spacing: .2em; color: var(--muted); text-transform: uppercase; }
+    .scroll-cue::after { content: ""; display: block; width: 1px; height: 40px; margin: 8px auto 0; background: linear-gradient(var(--c), transparent); animation: cue 1.8s infinite; }
+    @keyframes cue { 0% { transform: scaleY(0); transform-origin: top; } 60% { transform: scaleY(1); transform-origin: top; } 100% { transform: scaleY(1); opacity: 0; } }
+
+    /* scenes */
+    .scene { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: 0 48px; max-width: 1240px; margin: 0 auto; padding: 0 56px 0 24px; }
+    .scene.flip .stage { order: 2; } .scene.flip .copy { order: 1; }
+    .stage { position: sticky; top: 0; height: 100vh; display: grid; place-items: center; }
+    .stage .frame { width: min(100%, 560px); aspect-ratio: 1 / 1; position: relative; transform: scale(calc(.72 + var(--z, 1) * .28)); opacity: calc(.15 + var(--z, 1) * .85); filter: blur(calc((1 - var(--z, 1)) * 6px)); }
+    .stage svg { width: 100%; height: 100%; overflow: visible; }
+    .copy { padding: 30vh 0 34vh; }
+    .copy p, .copy li { font-size: 1.13rem; line-height: 1.75; color: #d9d5ec; }
+    .copy p { margin: 0 0 1.1em; }
+    .copy .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
+    .copy .reveal.in { opacity: 1; transform: none; }
+    .chapter { margin: 0 0 34px; }
+    .chapter .num { font-size: .8rem; letter-spacing: .3em; color: var(--c); }
+    .chapter h2 { font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.15; color: #fff; margin: 8px 0 0; text-shadow: 0 0 24px rgba(157,107,255,.45); }
+    .chapter.reveal { transform: scale(1.18); filter: blur(8px); transform-origin: left center; transition: opacity .9s, transform .9s cubic-bezier(.2,.8,.2,1), filter .9s; }
+    .chapter.reveal.in { transform: none; filter: none; }
+    .pull { font-size: clamp(1.4rem, 2.4vw, 1.9rem) !important; line-height: 1.35 !important; color: #fff !important; font-weight: 700; border-left: 3px solid var(--v); padding-left: 18px; margin: 1.4em 0 !important; }
+    .pull.c { border-color: var(--c); }
+    .solo { font-size: clamp(2.6rem, 6vw, 4.6rem) !important; font-weight: 800; color: #fff !important; line-height: 1 !important; margin: .4em 0 .5em !important; text-shadow: 0 0 30px var(--v); }
+    .defs { display: grid; gap: 12px; margin: 0 0 1.2em; }
+    .def { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: rgba(17,15,31,.7); }
+    .def b { color: var(--c); }
+    .def.o b { color: var(--v); }
+    .qs { list-style: none; padding: 0; margin: 0 0 1.2em; }
+    .qs li { border-left: 2px solid var(--v); padding: 4px 0 4px 14px; margin-bottom: 10px; color: #fff; }
+    h3.sub { font-size: 1.25rem; color: var(--c); margin: 2.2em 0 .8em; }
+    .caps { list-style: none; padding: 0; counter-reset: cap; }
+    .caps li { counter-increment: cap; border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px 12px 56px; margin-bottom: 10px; position: relative; background: rgba(17,15,31,.6); }
+    .caps li::before { content: counter(cap, decimal-leading-zero); position: absolute; left: 16px; top: 12px; color: var(--v); font-weight: 800; }
+    .caps li b { color: #fff; display: block; }
+    .end { text-align: center; padding: 18vh 24px 14vh; max-width: 900px; margin: 0 auto; }
+    .end .last { font-size: clamp(1.8rem, 4vw, 3.2rem); line-height: 1.2; color: #fff; font-weight: 800; text-shadow: 0 0 30px var(--v); }
+    .end .back { display: inline-block; margin-top: 30px; color: var(--c); }
+
+    /* svg art helpers */
+    .lbl { font: 600 15px Inter, system-ui, sans-serif; fill: #e9e5ff; }
+    .lbl-s { font: 500 12.5px Inter, system-ui, sans-serif; fill: #b9b3d9; }
+    .glow-v { filter: url(#gv); } .glow-c { filter: url(#gc); }
+    .spin { transform-box: fill-box; transform-origin: center; animation: spin 40s linear infinite; }
+    .spin.r { animation-direction: reverse; animation-duration: 28s; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .floaty { animation: floaty 6s ease-in-out infinite; }
+    @keyframes floaty { 50% { transform: translateY(-10px); } }
+
+    @media (max-width: 900px) {
+      .scene, .scene.flip { grid-template-columns: 1fr; padding: 0 20px; }
+      .scene .stage, .scene.flip .stage { order: 0; height: 46vh; top: 0; z-index: 3; background: linear-gradient(#07070d 88%, rgba(7,7,13,0)); }
+      .scene .copy, .scene.flip .copy { order: 1; padding: 2vh 0 30vh; position: relative; z-index: 1; }
+      .stage .frame { width: min(100%, 44vh) !important; }
+      #counter { bottom: auto; top: 10px; left: auto; right: 12px; z-index: 25; }
+      #dots { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .copy .reveal, .chapter.reveal { opacity: 1; transform: none; filter: none; transition: none; }
+      .spin, .floaty, .scroll-cue::after { animation: none; }
+      .stage .frame { transform: none; opacity: 1; filter: none; }
+    }
+      .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 1.2em; }
+    .stat-row div { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: rgba(17,15,31,.7); }
+    .stat-row b { display: block; font-size: 1.6rem; color: #fff; text-shadow: 0 0 16px var(--v); }
+    .stat-row span { font-size: .82rem; color: var(--muted); }
+    .cta { display: inline-block; margin: 8px 10px 0 0; padding: 12px 20px; border-radius: 12px; background: var(--v); color: #fff; text-decoration: none; font-weight: 700; box-shadow: 0 0 28px -6px var(--v); }
+    .cta.alt { background: none; border: 1px solid var(--c); color: var(--c); box-shadow: none; }
+    .copy table { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 0 0 1.2em; }
+    .copy th, .copy td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+    .copy th { color: var(--muted); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div id="prog" aria-hidden="true"></div>
+  <nav id="dots" aria-label="Sections"></nav>
+  <div id="counter" aria-hidden="true"><b>00</b> / 10</div>
+
+  <header>
+    <a class="brand" href="index.html">Zishan Rasheed</a>
+    <nav aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="projects.html" aria-current="page">Projects</a>
+      <a href="articles.html">Articles</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <main class="story">
+    <section class="hero" id="s0">
+      <canvas id="heroFx" aria-hidden="true"></canvas>
+      <div class="inner">
+        <div class="kicker">Case study · Process mining</div>
+        <h1>Order to payment: what a quarter of a million purchases really did</h1>
+        <p class="sub">Process mining on a real purchase-to-pay event log: the actual flow, where the time goes, how much is reworked, whether the 3-way match holds, and what the delays could cost.</p>
+        <p class="by">Python · JavaScript · Process mining · December 2026 · <a href="p2p-process-map.html" style="color:var(--c)">Open the live process map</a></p>
+      </div>
+      <div class="scroll-cue">Scroll</div>
+    </section>
+
+    <section class="scene" id="s1" data-title="The question">
+      <div class="stage"><div class="frame"><svg viewBox="0 0 560 560" role="img" aria-label="Rows of an event log flow into four process steps."><g id="v1"></g></svg></div></div>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">01</div><h2>The question</h2></div>
+        <p class="reveal">Every company has a drawing of how purchasing is supposed to work: raise an order, receive the goods, book the invoice, pay it. The finance system records what actually happens, one timestamped event at a time.</p>
+        <p class="pull reveal">Process mining rebuilds the real process from those events, then asks where it slows down, loops back or breaks the rules.</p>
+        <p class="reveal">The data is the <b>BPI Challenge 2019</b> log, published on 4TU.ResearchData. It comes from a multinational paints and coatings company based in the Netherlands and covers its 2018 purchase orders, with names replaced by codes.</p>
+        <div class="stat-row reveal"><div><b>251,270</b><span>purchase items</span></div><div><b>1.59M</b><span>events</span></div><div><b>€1.03bn</b><span>ordered</span></div></div>
+        <p class="reveal">One case is one line on a purchase order. There are 42 kinds of event, from <i>Create Purchase Order Item</i> to <i>Clear Invoice</i> (the payment), recorded by 627 users and 1,952 suppliers.</p>
+      </div>
+    </section>
+
+    <section class="scene flip" id="s2" data-title="Drawing vs reality">
+      <div class="stage"><div class="frame"><svg viewBox="0 0 560 560" role="img" aria-label="A straight four-step line turns into a tangle of thousands of paths; a counter rises to 11,938."><g id="v2"></g></svg></div></div>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">02</div><h2>The drawing and the reality</h2></div>
+        <p class="reveal">The most common path through the system is the textbook one: order, supplier invoice, goods received, invoice booked, paid. It covers <b>20%</b> of items.</p>
+        <p class="pull reveal">The other 80% took 11,937 different routes.</p>
+        <p class="reveal">Most of the variety is harmless: a supplier invoices before the goods arrive, or a monthly service gets twelve receipts and twelve payments. But <b>9,001 paths happened exactly once</b>, and 45 paths are needed to cover 80% of items.</p>
+        <p class="reveal">That is why the live map has sliders. Show every path and you get spaghetti; show the busiest ones and the real process appears.</p>
+      </div>
+    </section>
+
+    <section class="scene" id="s3" data-title="Four flows">
+      <div class="stage"><div class="frame"><svg viewBox="0 0 560 560" role="img" aria-label="Four streams sized by share of items: 3-way invoice before goods 88%, 3-way invoice after goods 6%, consignment 6%, 2-way match 0.3%."><g id="v3"></g></svg></div></div>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">03</div><h2>Four flows, four sets of rules</h2></div>
+        <p class="reveal">Each item belongs to one of four flows, and each has its own matching rule:</p>
+        <div class="defs reveal">
+          <div class="def"><b>3-way, invoice before goods (88%)</b>: the invoice may arrive first, but it must not be paid until the goods are in, and the order, receipt and invoice must agree.</div>
+          <div class="def o"><b>3-way, invoice after goods (6%)</b>: the invoice can only be booked against a goods receipt.</div>
+          <div class="def"><b>Consignment (6%)</b>: stock held for the supplier, so no invoice is expected on the order.</div>
+          <div class="def o"><b>2-way match (0.3%)</b>: no goods receipt needed; the invoice is checked against the order.</div>
+        </div>
+        <p class="reveal">So "compliant" means different things in each flow. Every finding that follows is split this way in the live map.</p>
+      </div>
+    </section>
+
+    <section class="scene flip" id="s4" data-title="Where the time goes">
+      <div class="stage"><div class="frame"><svg viewBox="0 0 560 560" role="img" aria-label="Timeline of a typical item: 10 days to goods, 11 days to invoice booked, 42 days from booked to paid; 77 days order to first payment."><g id="v4"></g></svg></div></div>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">04</div><h2>Where the time goes</h2></div>
+        <p class="reveal">For a typical item, the median times between milestones are:</p>
+        <div class="stat-row reveal"><div><b>10 days</b><span>order to goods received</span></div><div><b>11 days</b><span>goods to invoice booked</span></div><div><b>42 days</b><span>invoice booked to paid</span></div></div>
+        <p class="reveal">From order to first payment takes a median of <b>77 days</b>. More than half of that is spent after the invoice is already in the system.</p>
+        <p class="pull reveal">The biggest single wait on the map is between booking an invoice and paying it: 5.9 million item-days in 2018.</p>
+        <p class="reveal">Some of that wait is deliberate. Paying close to the due date keeps cash in the business. The question is whether the timing is chosen, or set by something else.</p>
+      </div>
+    </section>
+
+    <section class="scene" id="s5" data-title="Payment runs">
+      <div class="stage"><div class="frame"><svg viewBox="0 0 560 560" role="img" aria-label="Payments by weekday: Thursday 75%, Friday 19%, every other day 4% or less."><g id="v5"></g></svg></div></div>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">05</div><h2>The calendar decides</h2></div>
+        <p class="reveal">Look at when payments actually go out and a pattern jumps out.</p>
+        <p class="solo reveal">75%</p>
+        <p class="reveal">of all 2018 payments were made on a <b>Thursday</b>, and another 19% on a Friday. Payments go out in batches: the ten busiest days carried <b>48%</b> of the year's payments, between 7,000 and 11,000 invoices each.</p>
+        <p class="reveal">I measured how long each item waited from the moment nothing stood in the way of paying it (invoice booked, goods in, any block released) to the payment itself.</p>
+        <p class="pull c reveal">Median: 36 days ready and waiting. More than half waited over 30 days.</p>
+        <p class="reveal">That is consistent with paying to terms in scheduled runs. Without the agreed terms I can't say how much of it is late, so the cost section treats the term as a setting.</p>
+      </div>
+    </section>
+
+    <section class="scene flip" id="s6" data-title="Blocks and rework">
+      <div class="stage"><div class="frame"><svg viewBox="0 0 560 560" role="img" aria-label="Paired bars: invoice booked to paid 38 days without a payment block, 52 with one; first step to last payment 75 days without rework, 94 with."><g id="v6"></g></svg></div></div>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">06</div><h2>Blocks, changes and do-overs</h2></div>
+        <p class="reveal"><b>22%</b> of items had a payment block that someone released by hand: 57,124 releases in a year. For the main flow, booked-to-paid takes a median of <b>52 days</b> with a released block against <b>38</b> without.</p>
+        <p class="reveal"><b>17%</b> of items were reworked: quantity or price changed after ordering, receipts or invoices cancelled, lines deleted and reactivated. The busiest were 21,433 quantity changes, 12,402 price changes and 8,869 deleted lines.</p>
+        <p class="pull reveal">Reworked items took a median of 94 days from first step to last payment, against 75 for the rest.</p>
+        <p class="reveal">Rework is not spread evenly. Trading &amp; End Products items were reworked 33% of the time, Packaging 16% and Sales 12%. Items with no spend area recorded were reworked 39% of the time.</p>
+      </div>
+    </section>
+
+    <section class="scene" id="s7" data-title="3-way match">
+      <div class="stage"><div class="frame"><svg viewBox="0 0 560 560" role="img" aria-label="A triangle linking purchase order, goods receipt and invoice; 96.6% of invoiced items pass all checks."><g id="v7"></g></svg></div></div>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">07</div><h2>Does the 3-way match hold?</h2></div>
+        <p class="reveal">I turned the matching rules into six checks on the order and count of events in each item, and ran them on all 226,078 items that were invoiced or on consignment.</p>
+        <p class="solo reveal">96.6%</p>
+        <p class="reveal">passed every check. Two rules held without a single exception: no invoice was booked before its goods receipt on goods-receipt-based items, and no invoice was booked on a consignment item. The system enforces those.</p>
+        <table class="reveal">
+          <thead><tr><th>Flagged for review</th><th>Items</th></tr></thead>
+          <tbody>
+            <tr><td>More payments than goods receipts (net of cancellations)</td><td>5,422</td></tr>
+            <tr><td>Price changed after the invoice was booked</td><td>2,371</td></tr>
+            <tr><td>Paid before any goods were received</td><td>655</td></tr>
+            <tr><td>Paid with no invoice booked first</td><td>408</td></tr>
+          </tbody>
+        </table>
+        <p class="pull c reveal">7,632 items, worth €113M on order, deserve a second look.</p>
+        <p class="reveal">A flag is a lead, not proof. Several partial invoices against one delivery can be legitimate. But a price change after the invoice is in, on items worth €89M, is exactly what an auditor would ask about.</p>
+      </div>
+    </section>
+
+    <section class="scene flip" id="s8" data-title="The cost of delay">
+      <div class="stage"><div class="frame"><svg viewBox="0 0 560 560" role="img" aria-label="Stacked cost bar builds to €6.28M: €1.82M interest, €3.87M fixed fees and €0.59M staff time. A small chart shows the total falling as the payment term rises."><g id="v8"></g></svg></div></div>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">08</div><h2>Putting a price on the delays</h2></div>
+        <p class="reveal">I paired each of 219,448 supplier invoices with its payment and started the clock at the invoice date, or at goods receipt if the goods came later, as the EU late-payment rules (Directive 2011/7/EU) do.</p>
+        <p class="reveal">The log doesn't hold the agreed terms, so I used <b>60 days</b>, the longest term the Directive allows between businesses without an express agreement. Payments cluster around 55 to 60 days, which fits.</p>
+        <p class="pull reveal">51% of the 189,088 paid invoices were paid 60 days or more after the clock started.</p>
+        <p class="reveal">Suppliers are entitled to claim interest on late invoices (8% a year in the Netherlands in 2018) and a fixed €40 per invoice. Add the staff time spent on 98,591 manual fixes, at 10 minutes each and Eurostat's €35.90 Dutch hourly labour cost:</p>
+        <table class="reveal">
+          <thead><tr><th>Cost of delay, 2018</th><th>€</th></tr></thead>
+          <tbody>
+            <tr><td>Late-payment interest suppliers could claim</td><td>1.82M</td></tr>
+            <tr><td>Fixed €40 fees they could claim</td><td>3.87M</td></tr>
+            <tr><td>Staff time on blocks, changes and cancellations</td><td>0.59M</td></tr>
+            <tr><td><b>Total</b></td><td><b>6.28M</b></td></tr>
+          </tbody>
+        </table>
+        <p class="reveal">That is about 0.6% of what was ordered. The term matters most: at 30 days the claimable exposure is €11.8M; at 90 days, €1.9M. The calculator on the live map lets you change every assumption.</p>
+      </div>
+    </section>
+
+    <section class="scene" id="s9" data-title="Recommendations">
+      <div class="stage"><div class="frame"><svg viewBox="0 0 560 560" role="img" aria-label="Five recommendation cards light up in turn."><g id="v9"></g></svg></div></div>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">09</div><h2>What I would do next</h2></div>
+        <ol class="caps reveal">
+          <li><b>Pay to the due date, not the calendar.</b>Add a second weekly run, or pick invoices by due date, so items ready to pay don't drift past term waiting for the big Thursday batch.</li>
+          <li><b>Find out why payments get blocked.</b>Over 57,000 manual releases add two weeks to the invoices they touch. Fix the most common block reasons at source.</li>
+          <li><b>Get orders right first time.</b>Quantity and price changes are the biggest rework. Start with Trading &amp; End Products and with orders raised without a spend area.</li>
+          <li><b>Review the 7,632 flagged items.</b>Start with the 2,371 price changes made after the invoice was booked, the largest by value.</li>
+          <li><b>Monitor it continuously.</b>Re-run the map monthly, and track the ready-to-pay wait and the share paid past term as KPIs.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="scene flip" id="s10" data-title="Method and limits">
+      <div class="stage"><div class="frame"><svg viewBox="0 0 560 560" role="img" aria-label="Pipeline: XES event log, Python parse, event and case tables, process-mining analysis, CSV files and the live map."><g id="v10"></g></svg></div></div>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">10</div><h2>How it was built, and its limits</h2></div>
+        <p class="reveal"><b>Data:</b> the 730 MB XES file is downloaded from 4TU, checked against its published checksum and stream-parsed in Python into an event table and a case table. 82 items with impossible dates (one starts in 1948) and 382 ordered in 2019 are left out.</p>
+        <p class="reveal"><b>Analysis:</b> a directly-follows graph with counts and waiting times for each flow; path variants; milestone durations; rework and payment-block rates; six compliance checks; and invoice-to-payment pairing for the cost model. Every result is saved as a CSV in the repository, and the key figures were recomputed independently.</p>
+        <p class="reveal"><b>Limits:</b> agreed payment terms and early-payment discounts are not in the log, so "late" depends on the term chosen. Interest and fees are what suppliers <i>could</i> claim, not what was paid, and paying later also keeps cash in the business. The log records each item's total value, not separate receipt and invoice amounts, so value matching can't be tested. Invoices still unpaid when the log ends are left out of the cost. The 10 minutes per manual fix is an assumption.</p>
+      </div>
+    </section>
+
+    <section class="end" id="s11">
+      <p class="reveal" style="color:var(--muted)">The process on paper has four steps.</p>
+      <p class="last reveal">The real one is in the data, and it shows where the days and the money go.</p>
+      <p class="reveal"><a class="cta" href="p2p-process-map.html">Open the live process map &rarr;</a><a class="cta alt" href="https://github.com/learningstudent2021/p2p-process-mining">Code and data on GitHub &rarr;</a></p>
+      <a class="back reveal" href="projects.html">&larr; All projects</a>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; Mohamed Zishan Rasheed</p>
+  </footer>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="gv" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="gc" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#22e4ff"/></marker>
+    </defs>
+  </svg>
+  <script src="p2p-story.js"></script>
+</body>
+</html>

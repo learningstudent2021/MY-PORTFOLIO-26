@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Projects | Mohamed Zishan Rasheed</title>
-  <meta name="description" content="Data analytics projects in finance and education: a budget dashboard, a late-payment model, a student early-warning model and an analysis of the GCSE disadvantage gap.">
+  <meta name="description" content="Data analytics projects in finance, education and operations: a budget dashboard, a late-payment model, a student early-warning model, the GCSE disadvantage gap, an AI spend dashboard and purchase-to-pay process mining.">
   <script>document.documentElement.classList.add("js");</script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="orbit.css">
@@ -22,7 +22,7 @@
 
   <main class="wide">
     <h1 class="gradient">Projects</h1>
-    <p class="lead">Five projects across finance, education and AI cost. Each has a case study, live app and code.</p>
+    <p class="lead">Six projects across finance, education, AI cost and operations. Each has a case study, live app and code.</p>
     <div id="projects"></div>
     <noscript>
       <ul>
@@ -31,6 +31,7 @@
         <li><a href="student-early-warning.html">Student Early-Warning Model</a></li>
         <li><a href="disadvantage-gap.html">The Disadvantage Gap</a></li>
         <li><a href="ai-spend-value.html">AI Spend &amp; Value Dashboard</a></li>
+        <li><a href="p2p-process-mining.html">Purchase-to-Pay Process Mining</a></li>
       </ul>
     </noscript>
   </main>
@@ -84,13 +85,22 @@
         links: [{ label: "Read the case study", short: "Case study", href: "ai-spend-value.html", primary: true },
                 { label: "Open the live dashboard", short: "Live dashboard", href: "ai-spend-dashboard.html" },
                 { label: "Code on GitHub", href: "https://github.com/learningstudent2021/ai-spend-value-dashboard", external: true }] }
+      ,
+      { id: "p2p", cat: "Operations · Finance", color: "#ffb35c", stat: "€6.3M", statLabel: "a year: what payment delays and rework could cost",
+        title: "Purchase-to-Pay Process Mining", short: "Where do purchases get stuck?",
+        plain: "Rebuilds a real company's purchasing process from 1.6 million system events, from order to payment, to find where it slows down, loops back or breaks the rules.",
+        found: ["75% of payments go out on a Thursday; ready invoices wait a median 36 days.", "96.6% of invoiced items pass the 3-way match checks; 7,632 are flagged for review."],
+        topics: ["finance", "ops", "python", "js", "process"],
+        links: [{ label: "Read the case study", short: "Case study", href: "p2p-process-mining.html", primary: true },
+                { label: "Open the live process map", short: "Live map", href: "p2p-process-map.html" },
+                { label: "Code on GitHub", href: "https://github.com/learningstudent2021/p2p-process-mining", external: true }] }
     ],
     topics: [
-      { id: "finance", label: "Finance", hub: true }, { id: "education", label: "Education", hub: true },
+      { id: "finance", label: "Finance", hub: true }, { id: "education", label: "Education", hub: true }, { id: "ops", label: "Operations", hub: true },
       { id: "python", label: "Python" }, { id: "sql", label: "SQL" }, { id: "powerbi", label: "Power BI" },
       { id: "ml", label: "Machine learning" }, { id: "js", label: "JavaScript" },
       { id: "public", label: "Public data" }, { id: "fair", label: "Fairness" },
-      { id: "tokens", label: "Token management" }
+      { id: "tokens", label: "Token management" }, { id: "process", label: "Process mining" }
     ]
   });
   </script>
