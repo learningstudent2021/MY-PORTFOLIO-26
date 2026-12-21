@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mohamed Zishan Rasheed | Data Analyst</title>
-  <meta name="description" content="Data analyst with an MSc in Business Analytics and Management. Projects in SQL, Python and machine learning for finance and commercial analysis.">
+  <title>Mohamed Zishan Rasheed | Data, curiosity and AI-assisted building</title>
+  <meta name="description" content="Data analyst with an MSc in Business Analytics and Management. I follow questions through real data and build live, AI-assisted projects in finance, education and operations.">
   <script>document.documentElement.classList.add("js");</script>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -20,18 +20,19 @@
   </header>
 
   <main>
+    <p class="kicker-home">Curious by default · building in public</p>
     <h1 class="gradient">Mohamed Zishan Rasheed</h1>
-    <p class="lead">Data analyst working on finance, commercial and operational data.</p>
-    <p>I use SQL, Python and Excel to clean data, find what drives results, and turn it into decisions. I hold an MSc in Business Analytics and Management with Distinction from the University of East Anglia.</p>
-    <p>My recent results include an 18% reduction in overdue balances and around 40% less time spent on reporting preparation.</p>
-
-    <a class="button" href="projects.html">View projects</a>
+    <p class="lead">I chase questions through data, and I build with AI to find the answers faster.</p>
+    <p class="asking" aria-live="polite">Lately I've been asking: <a id="q" href="projects.html">where do purchases get stuck?</a><span class="caret" aria-hidden="true"></span></p>
+    <p>Finance taught me where money goes missing. Teaching taught me that an idea only counts once someone else understands it. Now I spend my time following questions wherever the data leads: why invoices get paid late, which pupils fall behind, what AI really costs a business.</p>
+    <p>I work with AI as a build partner. I choose the question, challenge the method, check the numbers and make the calls; it helps me turn an idea into a working app in days. Every project here is public, with its data, code and limits on show.</p>
+    <p class="cta-row"><a class="button" href="projects.html">Explore the projects</a><a class="button ghost" href="articles.html">Read my articles</a></p>
   </main>
 
   <section class="stats" aria-label="Highlights">
     <div class="stat reveal"><div class="stat-num" data-count="18" data-suffix="%">18%</div><div class="stat-label">reduction in overdue balances</div></div>
     <div class="stat reveal"><div class="stat-num" data-count="40" data-prefix="~" data-suffix="%">~40%</div><div class="stat-label">less time on reporting preparation</div></div>
-    <div class="stat reveal"><div class="stat-num" data-count="7">7</div><div class="stat-label">live portfolio apps</div></div>
+    <div class="stat reveal"><div class="stat-num" data-count="7">7</div><div class="stat-label">questions explored as live apps</div></div>
   </section>
 
   <div class="fx-landscape-wrap" aria-hidden="true">
@@ -41,6 +42,35 @@
   <footer>
     <p>&copy; Mohamed Zishan Rasheed</p>
   </footer>
+  <style>
+    .kicker-home { font-size: .75rem; letter-spacing: .28em; text-transform: uppercase; color: var(--accent-2); margin: 0 0 8px; }
+    .asking { font-size: 1.15rem; color: var(--muted); min-height: 1.7em; }
+    .asking a { color: var(--accent-2); text-decoration: none; text-shadow: 0 0 16px rgba(34,228,255,.45); font-weight: 600; }
+    .caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 3px; vertical-align: -3px; background: var(--accent-2); animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .button.ghost { background: transparent; border: 1px solid var(--accent); color: #ece9f7; }
+    @media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
+  </style>
+  <script>
+  (function () {
+    var Q = [["where do purchases get stuck?", "p2p-process-mining.html"], ["which invoices will be paid late?", "late-payment-risk.html"],
+             ["who needs help by week 4?", "student-early-warning.html"], ["which schools close the GCSE gap?", "disadvantage-gap.html"],
+             ["where does the AI money go?", "ai-spend-value.html"], ["can a database stop a bad payment?", "finance-database.html"],
+             ["where did the budget go wrong?", "finance-dashboard.html"]];
+    var a = document.getElementById("q"); if (!a) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var i = 0, n = Q[0][0].length, del = true;
+    function step() {
+      var s = Q[i][0];
+      if (del) { n--; if (n <= 0) { del = false; i = (i + 1) % Q.length; a.href = Q[i][1]; } }
+      else { n++; if (n >= Q[i][0].length) { del = true; a.textContent = Q[i][0]; return setTimeout(step, 2600); } }
+      a.textContent = Q[i][0].slice(0, Math.max(n, 0));
+      setTimeout(step, del ? 28 : 55);
+    }
+    setTimeout(step, 2600);
+  })();
+  </script>
   <script src="motion.js" defer></script>
 </body>
 </html>
