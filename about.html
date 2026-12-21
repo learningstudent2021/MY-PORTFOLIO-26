@@ -4,18 +4,64 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>About | Mohamed Zishan Rasheed</title>
-  <meta name="description" content="About Mohamed Zishan Rasheed: finance, data, teaching and AI-assisted building, mapped as a constellation of the chapters and threads that connect them.">
+  <meta name="description" content="About Mohamed Zishan Rasheed: a data passport of chapters in finance, data, study and teaching, and how I build with AI.">
   <script>document.documentElement.classList.add("js");</script>
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="orbit.css">
   <style>
+    main.pp { max-width: 1200px; }
     .kicker-home { font-size: .75rem; letter-spacing: .28em; text-transform: uppercase; color: var(--accent-2); margin: 0 0 8px; }
-    .how { margin-top: 28px; border: 1px solid var(--border); border-radius: 16px; padding: 18px 22px; background: linear-gradient(160deg, rgba(23,20,44,.9), rgba(13,11,25,.9)); }
-    .how h2 { margin-top: 0; }
-    .how ol { margin: 8px 0 0; padding-left: 20px; }
-    .how li { margin: 6px 0; }
-    .how li b { color: var(--accent-2); }
+    .pp-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 32px; align-items: start; margin-top: 24px; }
+    .scene { perspective: 1400px; }
+    .card { position: relative; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+    .face.front { position: relative; inset: auto; min-height: 560px; }
+    .face.back { overflow: auto; }
+    .card.flipped { transform: rotateY(180deg); }
+    .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 26px; padding: 28px 30px; box-sizing: border-box;
+      background: linear-gradient(135deg, #17142c 0%, #0d0b19 60%, #121a2e 100%); border: 1px solid #3b3366;
+      box-shadow: 0 30px 80px -30px #9d6bff, inset 0 1px 0 rgba(255,255,255,.06); overflow: hidden; display: flex; flex-direction: column; gap: 18px; }
+    .face.back { transform: rotateY(180deg); }
+    .sheen { position: absolute; inset: -40%; pointer-events: none; background: radial-gradient(circle at var(--mx,30%) var(--my,20%), rgba(34,228,255,.14), transparent 40%); }
+    .row-top { display: flex; justify-content: space-between; gap: 12px; font: 600 .78rem/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .22em; color: #9d6bff; }
+    .row-top span:last-child { color: #6e6a9c; }
+    .ident { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 22px; }
+    .mono { width: 150px; aspect-ratio: 3 / 4; border-radius: 16px; display: grid; place-items: center; background: radial-gradient(circle at 50% 35%, #2a2150, #110f1f 70%); border: 1px solid #3b3366;
+      font: 700 2.6rem/1 "Space Grotesk", system-ui, sans-serif; background-clip: padding-box; color: transparent; position: relative; }
+    .mono span { background: linear-gradient(135deg, #9d6bff, #22e4ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .mono img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 16px; }
+    .field small { display: block; font-size: .68rem; letter-spacing: .2em; color: #6e6a9c; text-transform: uppercase; }
+    .field b { display: block; color: #fff; font-weight: 600; margin-top: 2px; }
+    .field b.name { font-size: 1.45rem; line-height: 1.2; }
+    .fields { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .stamps { display: flex; flex-wrap: wrap; gap: 10px; }
+    .stamp { font: 600 .8rem/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .06em; padding: 9px 13px; border-radius: 999px; border: 1.6px dashed var(--c);
+      color: var(--c); background: transparent; cursor: pointer; transform: rotate(var(--r)); transition: transform .2s, box-shadow .2s, background .2s; min-height: 40px; }
+    .stamp:hover, .stamp:focus-visible { transform: rotate(0) scale(1.06); box-shadow: 0 0 18px -4px var(--c); outline: none; }
+    .stamp[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 16%, transparent); transform: rotate(0) scale(1.06); box-shadow: 0 0 22px -4px var(--c); }
+    .mrz { margin-top: auto; border-top: 1px solid #2b2548; padding-top: 12px; font: .88rem/1.5 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .12em; color: #6e6a9c; word-break: break-all; }
+    .endorse { display: flex; flex-wrap: wrap; gap: 6px; }
+    .endorse span { font-size: .75rem; padding: 4px 9px; border-radius: 6px; background: #1c1830; color: #ddd8f3; }
+    .back h2 { margin: 0; color: #fff; font-size: 1.4rem; }
+    .back ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 12px; color: #ddd8f3; line-height: 1.55; }
+    .back li b { color: var(--accent-2); }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+    .flipbtn { font: inherit; font-weight: 700; font-size: .88rem; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--accent); background: transparent; color: #ece9f7; cursor: pointer; min-height: 44px; }
+    .flipbtn:hover { box-shadow: 0 0 18px -4px var(--accent); }
+    .hint { font-size: .82rem; color: #6e6a9c; }
+    .visa { border: 1px solid var(--border); border-radius: 20px; padding: 24px; background: linear-gradient(160deg, rgba(23,20,44,.9), rgba(13,11,25,.9)); position: relative; min-height: 360px; }
+    .visa .vk { font: 600 .72rem/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .22em; text-transform: uppercase; color: var(--c, #22e4ff); }
+    .visa h2 { margin: 10px 0 2px; padding-right: 86px; color: #fff; font-size: 1.35rem; }
+    .visa .when { margin: 0 0 14px; color: #a19dbb; font-size: .9rem; }
+    .visa .big { font: 700 3rem/1 "Space Grotesk", system-ui, sans-serif; color: var(--c, #22e4ff); text-shadow: 0 0 22px color-mix(in srgb, var(--c, #22e4ff) 55%, transparent); }
+    .visa .bl { color: #a19dbb; font-size: .85rem; margin: 4px 0 14px; }
+    .visa p.body { color: #ddd8f3; line-height: 1.6; margin: 0 0 12px; }
+    .visa ul { margin: 0 0 14px; padding-left: 18px; color: #ddd8f3; line-height: 1.55; }
+    .visa .seal { position: absolute; right: 18px; top: 18px; width: 74px; height: 74px; border-radius: 50%; border: 2px dashed var(--c, #22e4ff); display: grid; place-items: center;
+      font: 700 .62rem/1.2 ui-monospace, Menlo, monospace; letter-spacing: .1em; text-align: center; color: var(--c, #22e4ff); transform: rotate(-14deg); opacity: .8; }
+    .visa a.go { font-weight: 700; }
     .contact-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 10px; }
+    @media (max-width: 960px) { .pp-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .ident { grid-template-columns: 1fr; } .mono { width: 110px; } .face { padding: 22px 18px; } .row-top { flex-wrap: wrap; gap: 8px; } .face.front { min-height: 0; } }
+    @media (prefers-reduced-motion: reduce) { .card { transition: none; } .stamp { transition: none; } }
   </style>
 </head>
 <body>
@@ -30,32 +76,56 @@
     </nav>
   </header>
 
-  <main class="wide">
-    <p class="kicker-home">About · how the dots connect</p>
-    <h1 class="gradient">The questions got me here</h1>
-    <p class="lead">I've balanced accounts in Dubai, built data workflows remotely and taught Year 11s in London. Here's how those chapters connect. Drag them around, or click one to open it.</p>
-    <div id="about"></div>
-    <noscript>
-      <ul>
-        <li>Accounts Officer, BHS Corrugated GmbH, Dubai (2023–2024): P&amp;L, cash-flow and variance reporting; an 18% reduction in overdue balances.</li>
-        <li>E-Commerce Sales Analyst, Phones4U Distributors, Dubai (2021–2022): Amazon sales analysis; around 12% fewer customer complaints.</li>
-        <li>Data and Analytics Intern, Blue Skies Group, remote (2025): PostgreSQL models and Python and SQL validation; around 40% less reporting preparation.</li>
-        <li>Cover Supervisor and Learning Support Mentor, Step Teachers, London (2025–present): Business Studies and English for Years 10 and 11.</li>
-        <li>MSc Business Analytics and Management (Distinction), University of East Anglia, 2025.</li>
-        <li>BCom (Hons) Risk Management, Jain University, 2021.</li>
-      </ul>
-    </noscript>
+  <main class="pp">
+    <p class="kicker-home">About · my data passport</p>
+    <h1 class="gradient">Every chapter, stamped.</h1>
+    <p class="lead">Finance in Dubai, a Distinction in Norwich, data work done remotely, classrooms in London, and now questions built in public. Tap a stamp to open its page, or flip the card to see how I work.</p>
 
-    <section class="how">
-      <h2>How I work</h2>
-      <p>I build with AI as a partner, and I'm open about it. What stays mine:</p>
-      <ol>
-        <li><b>The question.</b> I choose what's worth asking, usually something I've seen go wrong in finance or in a classroom.</li>
-        <li><b>The doubt.</b> I challenge the method, ask whether the data has been tailored, and look for what could make the answer wrong.</li>
-        <li><b>The evidence.</b> I check the numbers against their sources and keep the limits on show.</li>
-        <li><b>The story.</b> I decide what it means and explain it so anyone can follow, which teaching has made a habit.</li>
-      </ol>
-    </section>
+    <div class="pp-grid">
+      <div>
+        <div class="scene" id="scene">
+          <div class="card" id="card">
+            <section class="face front" aria-label="Passport, front">
+              <div class="sheen" aria-hidden="true"></div>
+              <div class="row-top"><span>CURIOSITY · PASSPORT</span><span>NO. 0000007</span></div>
+              <div class="ident">
+                <div class="mono"><span aria-hidden="true">ZR</span><img src="zishan-portrait.jpg" alt="Portrait of Mohamed Zishan Rasheed" width="480" height="640"></div>
+                <div class="fields">
+                  <div class="field"><small>Name</small><b class="name">Mohamed Zishan Rasheed</b></div>
+                  <div class="field"><small>Occupation</small><b>Data analyst · question chaser</b></div>
+                  <div class="field"><small>Qualification</small><b>MSc Business Analytics and Management, Distinction</b></div>
+                  <div class="field"><small>Based in</small><b>London, UK</b></div>
+                  <div class="field"><small>Endorsements</small>
+                    <div class="endorse"><span>SQL</span><span>Python</span><span>Excel</span><span>PostgreSQL</span><span>Streamlit</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="stamps" id="stamps" role="group" aria-label="Chapters"></div>
+              <div class="mrz" aria-hidden="true">P&lt;ZISHAN&lt;&lt;CURIOUS&lt;BY&lt;DEFAULT&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br>FINANCE&lt;DATA&lt;TEACHING&lt;7QUESTIONS&lt;&lt;&lt;&lt;&lt;&lt;</div>
+            </section>
+            <section class="face back" aria-label="Passport, back: how I work">
+              <div class="sheen" aria-hidden="true"></div>
+              <div class="row-top"><span>CONDITIONS OF TRAVEL</span><span>PAGE 2</span></div>
+              <h2>How I work</h2>
+              <p style="margin:0;color:#a19dbb">I build with AI as a partner, and I'm open about it. What stays mine:</p>
+              <ol>
+                <li><b>The question.</b> I choose what's worth asking, usually something I've seen go wrong in finance or in a classroom.</li>
+                <li><b>The doubt.</b> I challenge the method, ask whether the data has been tailored, and look for what could make the answer wrong.</li>
+                <li><b>The evidence.</b> I check the numbers against their sources and keep the limits on show.</li>
+                <li><b>The story.</b> I decide what it means and explain it so anyone can follow, which teaching has made a habit.</li>
+              </ol>
+              <div class="mrz" aria-hidden="true">QUESTION&lt;CHECK&lt;DECIDE&lt;EXPLAIN&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
+            </section>
+          </div>
+        </div>
+        <div class="controls">
+          <button type="button" class="flipbtn" id="flip" aria-pressed="false">Flip the card: how I work</button>
+          <span class="hint">Tap a stamp to open its page</span>
+        </div>
+      </div>
+
+      <aside class="visa" id="visa" aria-live="polite"></aside>
+    </div>
 
     <h2>Say hello</h2>
     <p>Curious about a project, or have a question worth chasing? LinkedIn is the best place to reach me.</p>
@@ -71,58 +141,56 @@
   <footer>
     <p>&copy; Mohamed Zishan Rasheed</p>
   </footer>
-  <script src="orbit.js"></script>
+
   <script>
-  var LI = { label: "Ask me about it on LinkedIn", short: "Ask me", href: "https://www.linkedin.com/in/zishan-mohamed-998b4b177/", external: true };
-  Orbit.mount({
-    root: document.getElementById("about"), noun: "chapter", topicNoun: "thread",
-    items: [
-      { id: "now", cat: "Now · London", color: "#22e4ff", stat: "7", statLabel: "questions explored as live, public projects",
-        title: "Building in public with AI", short: "Following questions",
-        plain: "My current chapter: picking questions from finance, operations and education, then building each answer as a live app with AI as my build partner, with the data, code and limits all public.",
-        found: ["Seven projects with case studies, live apps and open code.", "I choose the questions, check the evidence and make the calls."],
-        topics: ["ai", "curious", "data", "explain"],
-        links: [{ label: "Explore the projects", short: "Projects", href: "projects.html", primary: true }, { label: "Read my articles", short: "Articles", href: "articles.html" }] },
-      { id: "teach", cat: "Teaching · London", color: "#2fe0b0", stat: "Y10–11", statLabel: "Business Studies and English",
-        title: "Cover Supervisor and Learning Support Mentor", short: "Making ideas land",
-        plain: "Step Teachers Ltd, March 2025 to now. I teach Business Studies and English to Year 10 and 11 students, where an explanation only works if the whole room follows it.",
-        found: ["Explaining complex ideas clearly to different audiences.", "The classroom side of my education projects."],
-        topics: ["explain", "education", "curious"],
-        links: [{ label: "See the education projects", short: "Education projects", href: "projects.html", primary: true }, LI] },
-      { id: "blue", cat: "Data · Remote", color: "#9d6bff", stat: "~40%", statLabel: "less time preparing reports",
-        title: "Data and Analytics Intern, Blue Skies Group", short: "Cleaning up the pipes",
-        plain: "June to September 2025. I designed PostgreSQL data models and built Python and SQL validation workflows, and a Streamlit tool that turns messy Excel uploads into clean datasets.",
-        found: ["Reporting preparation time cut by around 40%.", "A Streamlit tool that standardises Excel uploads."],
-        topics: ["data", "sql", "python", "finance"],
-        links: [LI] },
-      { id: "msc", cat: "Study · Norwich", color: "#4f8bff", stat: "MSc", statLabel: "Business Analytics and Management, with Distinction",
-        title: "University of East Anglia, 2025", short: "Learning the toolkit",
-        plain: "An MSc in Business Analytics and Management, graduating with Distinction: the analytics, statistics and business thinking behind everything else on this site.",
-        topics: ["data", "python", "curious"],
-        links: [{ label: "See how I use it", short: "Projects", href: "projects.html", primary: true }] },
-      { id: "bhs", cat: "Finance · Dubai", color: "#ff5fa2", stat: "18%", statLabel: "fewer overdue balances",
-        title: "Accounts Officer, BHS Corrugated GmbH", short: "Where money goes missing",
-        plain: "April 2023 to January 2024. I produced profit and loss, cash-flow and variance reports, and improved how receivables were tracked.",
-        found: ["Overdue balances down 18% through better receivables tracking.", "The finance background behind my late-payment and purchase-to-pay projects."],
-        topics: ["finance", "excel", "curious"],
-        links: [{ label: "See the finance projects", short: "Finance projects", href: "projects.html", primary: true }, LI] },
-      { id: "p4u", cat: "E-commerce · Dubai", color: "#ffb35c", stat: "12%", statLabel: "fewer customer complaints",
-        title: "E-Commerce Sales Analyst, Phones4U Distributors", short: "First taste of data",
-        plain: "October 2021 to February 2022. I analysed daily sales and performance data on the Amazon Seller platform to spot trends, and helped cut customer complaints by around 12%.",
-        topics: ["data", "excel"],
-        links: [LI] },
-      { id: "bcom", cat: "Study · Undergraduate", color: "#9d6bff", stat: "Risk", statLabel: "BCom (Hons) Risk Management",
-        title: "Jain University, 2021", short: "Thinking about what can go wrong",
-        plain: "A BCom (Hons) in Risk Management: the habit of asking what could go wrong, which shows up in every limits section I write.",
-        topics: ["finance", "curious"],
-        links: [LI] }
-    ],
-    topics: [
-      { id: "curious", label: "Curiosity", hub: true }, { id: "finance", label: "Finance", hub: true }, { id: "data", label: "Data", hub: true },
-      { id: "explain", label: "Explaining clearly", hub: true }, { id: "ai", label: "AI-assisted building" }, { id: "education", label: "Education" },
-      { id: "sql", label: "SQL" }, { id: "python", label: "Python" }, { id: "excel", label: "Excel" }
-    ]
-  });
+  (function () {
+    var LI = "https://www.linkedin.com/in/zishan-mohamed-998b4b177/";
+    var C = [
+      { k: "NOW · LONDON", s: "NOW · 7 projects", c: "#22e4ff", r: "2deg", title: "Building in public with AI", when: "2026", big: "7", bl: "questions explored as live, public projects",
+        body: "Picking questions from finance, operations and education, then building each answer as a live app with AI as my build partner, with the data, code and limits all public.",
+        found: ["Seven projects with case studies, live apps and open code.", "I choose the questions, check the evidence and make the calls."], link: ["Explore the projects", "projects.html"] },
+      { k: "LONDON · TEACHING", s: "LONDON · teaching", c: "#2fe0b0", r: "-3deg", title: "Cover Supervisor and Learning Support Mentor", when: "Step Teachers Ltd · March 2025 to now", big: "Y10–11", bl: "Business Studies and English",
+        body: "I teach Business Studies and English to Year 10 and 11 students, where an explanation only works if the whole room follows it.",
+        found: ["Explaining complex ideas clearly to different audiences.", "The classroom side of my education projects."], link: ["See the education projects", "projects.html"] },
+      { k: "REMOTE · DATA", s: "REMOTE · data · ~40%", c: "#9d6bff", r: "4deg", title: "Data and Analytics Intern, Blue Skies Group", when: "Remote · June to September 2025", big: "~40%", bl: "less time preparing reports",
+        body: "I designed PostgreSQL data models and built Python and SQL validation workflows, and a Streamlit tool that turns messy Excel uploads into clean datasets.",
+        found: ["Reporting preparation time cut by around 40%.", "A Streamlit tool that standardises Excel uploads."], link: ["Ask me about it", LI, 1] },
+      { k: "NORWICH · STUDY", s: "NORWICH · MSc", c: "#4f8bff", r: "-2deg", title: "MSc Business Analytics and Management", when: "University of East Anglia · 2025", big: "MSc", bl: "with Distinction",
+        body: "The analytics, statistics and business thinking behind everything else on this site.", found: [], link: ["See how I use it", "projects.html"] },
+      { k: "DUBAI · FINANCE", s: "DUBAI · finance · 18%", c: "#ff5fa2", r: "-4deg", title: "Accounts Officer, BHS Corrugated GmbH", when: "Dubai · April 2023 to January 2024", big: "18%", bl: "fewer overdue balances",
+        body: "I produced profit and loss, cash-flow and variance reports, and improved how receivables were tracked.",
+        found: ["Overdue balances down 18% through better receivables tracking.", "The finance background behind my late-payment and purchase-to-pay projects."], link: ["See the finance projects", "projects.html"] },
+      { k: "DUBAI · E-COMMERCE", s: "DUBAI · e-commerce · 12%", c: "#ffb35c", r: "3deg", title: "E-Commerce Sales Analyst, Phones4U Distributors", when: "Dubai · October 2021 to February 2022", big: "12%", bl: "fewer customer complaints",
+        body: "I analysed daily sales and performance data on the Amazon Seller platform to spot trends, and helped cut customer complaints by around 12%.", found: [], link: ["Ask me about it", LI, 1] },
+      { k: "UNDERGRADUATE", s: "BCOM · risk", c: "#c3a6ff", r: "-3deg", title: "BCom (Hons) Risk Management", when: "Jain University · 2021", big: "Risk", bl: "the habit of asking what could go wrong",
+        body: "A degree in risk management: the habit of asking what could go wrong, which shows up in every limits section I write.", found: [], link: ["Ask me about it", LI, 1] }
+    ];
+    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    var stamps = document.getElementById("stamps"), visa = document.getElementById("visa");
+    stamps.innerHTML = C.map(function (c, i) { return '<button type="button" class="stamp" data-i="' + i + '" style="--c:' + c.c + ';--r:' + c.r + '" aria-pressed="false">' + esc(c.s) + "</button>"; }).join("");
+    function open(i) {
+      var c = C[i];
+      stamps.querySelectorAll(".stamp").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.i == i); });
+      visa.style.setProperty("--c", c.c);
+      visa.innerHTML = '<div class="seal" aria-hidden="true">ENTRY<br>' + esc(c.when.match(/\d{4}/) ? c.when.match(/\d{4}/)[0] : "") + '</div><div class="vk">' + esc(c.k) + "</div><h2>" + esc(c.title) + '</h2><p class="when">' + esc(c.when) + '</p><div class="big">' + esc(c.big) + '</div><p class="bl">' + esc(c.bl) + '</p><p class="body">' + esc(c.body) + "</p>" +
+        (c.found.length ? "<ul>" + c.found.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>" : "") +
+        '<a class="go" href="' + esc(c.link[1]) + '"' + (c.link[2] ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" + esc(c.link[0]) + " &rarr;</a>";
+    }
+    stamps.addEventListener("click", function (e) { var b = e.target.closest(".stamp"); if (b) open(+b.dataset.i); });
+    open(0);
+    var card = document.getElementById("card"), flip = document.getElementById("flip"), flipped = false;
+    flip.onclick = function () { flipped = !flipped; card.classList.toggle("flipped", flipped); flip.setAttribute("aria-pressed", flipped); flip.textContent = flipped ? "Flip back: the passport" : "Flip the card: how I work"; card.style.transform = ""; };
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var scene = document.getElementById("scene");
+    if (!reduce && window.matchMedia("(hover: hover)").matches) {
+      scene.addEventListener("mousemove", function (e) {
+        var r = scene.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        card.style.transform = (flipped ? "rotateY(180deg) " : "") + "rotateX(" + (-y * 7) + "deg) rotateY(" + (x * 9) + "deg)";
+        card.querySelectorAll(".sheen").forEach(function (s) { s.style.setProperty("--mx", (x + .5) * 100 + "%"); s.style.setProperty("--my", (y + .5) * 100 + "%"); });
+      });
+      scene.addEventListener("mouseleave", function () { card.style.transform = ""; });
+    }
+  })();
   </script>
   <script src="motion.js" defer></script>
 </body>
