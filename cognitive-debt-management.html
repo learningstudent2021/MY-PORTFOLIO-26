@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cognitive Debt Management: What AI Borrows from the Mind | Mohamed Zishan Rasheed</title>
+  <meta name="claude:search" content="A scroll-driven personal essay about cognitive debt from relying on AI, with a repayment rule of 30 minutes of hard thinking for every 2 hours of AI use. Classical paintings and etchings in different frame shapes accompany seven sections, with an interactive ledger calculator. Dark neon noir style.">
+  <meta name="description" content="A personal repayment plan for the cognitive debt of working with AI: for every 2 hours borrowed, 30 minutes of hard thinking repaid.">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { overflow-x: hidden; }
+    main.cd { max-width: none; padding: 0; }
+    :root { --v: #9d6bff; --c: #22e4ff; --gold: #e8c27a; --ink: #6e6a9c; --paper: #0d0b18; }
+
+    #prog { position: fixed; left: 0; top: 0; height: 3px; width: 0; z-index: 30; background: linear-gradient(90deg, var(--c), var(--v)); box-shadow: 0 0 12px var(--v); }
+
+    /* hero */
+    .hero { position: relative; height: 100vh; min-height: 600px; display: grid; place-items: center; overflow: hidden; text-align: center; }
+    .hero .bg { position: absolute; inset: -4%; background: url("cd-goya.jpg") center 35% / cover no-repeat; filter: brightness(.85) contrast(1.1); transform: scale(calc(1.05 + var(--hp, 0) * .25)); transform-origin: 50% 40%; }
+    .hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(7,7,13,.7) 0%, rgba(7,7,13,.55) 45%, rgba(7,7,13,.8) 75%, #07070d 100%); }
+    .hero .inner { position: relative; z-index: 2; max-width: 960px; padding: 40px 24px; opacity: calc(1 - var(--hp, 0) * 1.6); transform: translateY(calc(var(--hp, 0) * -60px)); }
+    .kicker { font-size: .8rem; letter-spacing: .3em; text-transform: uppercase; color: var(--c); }
+    .hero h1 { font-size: clamp(2.2rem, 5.4vw, 4.4rem); line-height: 1.05; margin: 16px 0 18px; background: linear-gradient(90deg, #fff, #cbb8ff 45%, var(--c)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero h1 small { display: block; font-size: .42em; line-height: 1.3; margin-top: 14px; color: #cfc9ee; -webkit-text-fill-color: #cfc9ee; font-weight: 600; }
+    .hero .sub { font-size: clamp(1rem, 1.7vw, 1.2rem); color: #b9b3d9; max-width: 680px; margin: 0 auto; font-style: italic; }
+    .hero .by { margin-top: 22px; font-size: .85rem; color: var(--muted); }
+    .hero .credit { position: absolute; right: 18px; bottom: 16px; z-index: 2; font-size: .72rem; color: #6e6a9c; text-align: right; }
+    .scroll-cue { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 2; font-size: .75rem; letter-spacing: .2em; color: var(--muted); text-transform: uppercase; }
+    .scroll-cue::after { content: ""; display: block; width: 1px; height: 40px; margin: 8px auto 0; background: linear-gradient(var(--c), transparent); animation: cue 1.8s infinite; }
+    @keyframes cue { 0% { transform: scaleY(0); transform-origin: top; } 60% { transform: scaleY(1); transform-origin: top; } 100% { transform: scaleY(1); opacity: 0; } }
+
+    /* scenes: copy on the left, painting pinned on the right */
+    .scene { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 56px; max-width: 1280px; margin: 0 auto; padding: 0 40px 0 300px; }
+    .scene.flip .stage { order: -1; }
+    .stage { position: sticky; top: 0; height: 100vh; display: grid; place-items: center; }
+    .copy { padding: 26vh 0 30vh; }
+    .copy p { font-size: 1.14rem; line-height: 1.8; color: #d9d5ec; margin: 0 0 1.1em; }
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+    .chapter { margin: 0 0 34px; }
+    .chapter .num { font: 600 .8rem/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .3em; color: var(--c); }
+    .chapter h2 { font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.15; color: #fff; margin: 10px 0 0; text-shadow: 0 0 24px rgba(157,107,255,.45); }
+    .chapter.reveal { transform: scale(1.15); filter: blur(8px); transform-origin: left center; transition: opacity 1s, transform 1s cubic-bezier(.2,.8,.2,1), filter 1s; }
+    .chapter.reveal.in { transform: none; filter: none; }
+    .pull { font-size: clamp(1.35rem, 2.3vw, 1.8rem) !important; line-height: 1.4 !important; color: #fff !important; font-weight: 700; border-left: 3px solid var(--v); padding-left: 18px; margin: 1.4em 0 !important; }
+    .pull.c { border-color: var(--c); }
+    .qs p { border-left: 2px solid var(--c); padding-left: 14px; color: #fff !important; font-style: italic; }
+
+    /* the painting frames: every one a different shape */
+    .art { position: relative; margin: 0; width: min(100%, 520px); opacity: calc(.1 + var(--z, 0) * .9); transform: translateY(calc((1 - var(--z, 0)) * 50px)) scale(calc(.9 + var(--z, 0) * .1)); filter: blur(calc((1 - var(--z, 0)) * 6px)); will-change: transform, opacity; }
+    .art .win { position: relative; overflow: hidden; background: #000; }
+    .art img { display: block; width: 100%; height: 100%; object-fit: cover; filter: brightness(.82) saturate(.9) contrast(1.08); transform: scale(calc(1.12 - var(--z, 0) * .08)); transition: filter .8s; }
+    .art:hover img { filter: brightness(1) saturate(1) contrast(1.04); }
+    .art .win::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(255,255,255,.03) 0 1px, transparent 1px 3px), linear-gradient(160deg, rgba(157,107,255,.25), transparent 40%, rgba(34,228,255,.18)); mix-blend-mode: soft-light; }
+    .art figcaption { margin-top: 14px; font-size: .8rem; line-height: 1.5; color: #8d88b3; }
+    .art figcaption b { display: block; font: 600 .68rem/1.4 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .22em; text-transform: uppercase; color: #c9c4ea; }
+    .art figcaption i { display: block; color: #ece9f7; font-size: .92rem; margin: 2px 0; }
+
+    .s-slab .win { aspect-ratio: 1400 / 743; clip-path: polygon(0 4%, 9% 0, 23% 3%, 41% 0, 58% 2%, 76% 0, 100% 3%, 98% 52%, 100% 96%, 82% 100%, 61% 97%, 40% 100%, 22% 97%, 4% 100%, 0 95%, 2% 48%); }
+    .s-arch .win { aspect-ratio: 3 / 4.2; border-radius: 50% 50% 6px 6px / 34% 34% 6px 6px; box-shadow: 0 0 0 1px rgba(232,194,122,.35), 0 0 60px -10px rgba(232,194,122,.35); }
+    .s-oval .win { aspect-ratio: 3 / 3.8; border-radius: 50%; box-shadow: 0 0 0 1px rgba(157,107,255,.5), 0 0 70px -10px rgba(157,107,255,.55); }
+    .s-oval img { object-position: 60% 40%; }
+    .s-portrait .win { aspect-ratio: 4 / 5; box-shadow: inset 0 0 0 10px #120f1f, inset 0 0 0 11px rgba(232,194,122,.45), 0 30px 60px -20px #000; }
+    .s-portrait .win img { padding: 0; }
+    .s-porthole .win { aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 10px #15122a, 0 0 0 12px rgba(34,228,255,.55), 0 0 60px rgba(34,228,255,.25); }
+    .s-porthole img { object-position: 62% 50%; }
+    .s-door .win { aspect-ratio: 3 / 4.4; clip-path: inset(0 calc((1 - var(--d, 0)) * 46%) 0 calc((1 - var(--d, 0)) * 46%)); transition: clip-path .1s linear; box-shadow: 0 0 80px rgba(232,194,122,.3); }
+    .s-door img { object-position: 30% 50%; }
+
+    /* the panorama: a wide strip that pans as you read */
+    .pano { position: relative; height: 230vh; }
+    .pano .pin { position: sticky; top: 0; height: 100vh; display: grid; align-content: center; overflow: hidden; }
+    .pano .strip { height: min(56vh, 520px); overflow: hidden; clip-path: inset(calc((1 - var(--z, 0)) * 50%) 0); }
+    .pano .strip img { height: 100%; width: 160vw; max-width: none; object-fit: cover; display: block; transform: translateX(calc(var(--pan, 0) * -60vw)); filter: brightness(.78) saturate(.9) contrast(1.06); }
+    .pano .cap { max-width: 1280px; margin: 18px auto 0; padding: 0 40px 0 300px; font-size: .8rem; color: #8d88b3; }
+    .pano .cap b { font: 600 .68rem ui-monospace, Menlo, Consolas, monospace; letter-spacing: .22em; text-transform: uppercase; color: #c9c4ea; margin-right: 10px; }
+    .pano .over { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; pointer-events: none; }
+    .pano .over p { display: inline-block; font-size: clamp(1.6rem, 3.4vw, 2.8rem); font-weight: 800; color: #fff; text-shadow: 0 2px 30px #000, 0 0 40px rgba(7,7,13,.9); margin: 0; padding: 0 24px; opacity: var(--ov, 0); }
+
+    /* big quote stage for section II */
+    .quote-stage { text-align: left; max-width: 480px; }
+    .quote-stage .big { font-size: clamp(2rem, 3.6vw, 3.1rem); line-height: 1.12; font-weight: 800; color: #fff; text-shadow: 0 0 40px rgba(157,107,255,.5); opacity: var(--z, 0); transform: translateY(calc((1 - var(--z, 0)) * 30px)); }
+    .quote-stage .big em { font-style: normal; color: var(--c); }
+    .quote-stage .echo { margin-top: 18px; font-size: 1.05rem; color: #6e6a9c; opacity: calc(var(--z, 0) * .9); }
+
+    /* the light waterfall in the left margin */
+    #rail { position: fixed; left: 0; top: 0; width: 280px; height: 100vh; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .8s ease; }
+    #rail.on { opacity: 1; }
+
+    /* the repayment calculator */
+    .ledger { position: relative; padding: 14vh 24px; }
+    .ledger .box { max-width: 880px; margin: 0 auto; border: 1px solid #2b2548; border-radius: 16px; padding: 34px 34px 28px; background: linear-gradient(160deg, rgba(157,107,255,.08), rgba(34,228,255,.04)); box-shadow: 0 0 60px -20px rgba(157,107,255,.5); }
+    .ledger h3 { margin: 0 0 6px; font: 600 .8rem/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .3em; color: var(--c); }
+    .ledger .rule { font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 800; color: #fff; margin: 10px 0 22px; line-height: 1.25; }
+    .ledger .rule em { font-style: normal; color: var(--gold); }
+    .ledger label { display: block; color: #b9b3d9; font-size: .95rem; margin-bottom: 10px; }
+    .ledger input[type=range] { width: 100%; accent-color: #9d6bff; height: 28px; }
+    .ledger .out { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+    .ledger .cell { border: 1px solid #221d3b; border-radius: 12px; padding: 14px 16px; background: rgba(7,7,13,.6); }
+    .ledger .cell b { display: block; font-size: 1.7rem; color: #fff; font-variant-numeric: tabular-nums; }
+    .ledger .cell span { font-size: .82rem; color: #8d88b3; }
+    .ledger .cell.owed b { color: var(--gold); text-shadow: 0 0 18px rgba(232,194,122,.45); }
+    .ledger .bars { margin-top: 20px; display: grid; gap: 10px; }
+    .ledger .bar { display: grid; grid-template-columns: 120px minmax(0, 1fr) 70px; align-items: center; gap: 12px; font-size: .88rem; color: #cfc9ee; }
+    .ledger .bar i { display: block; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--v), var(--c)); width: 0; transition: width .4s ease; }
+    .ledger .bar span:last-child { text-align: right; color: #8d88b3; font-variant-numeric: tabular-nums; }
+    .ledger .note { margin-top: 18px; font-size: .8rem; color: #6e6a9c; }
+    @media (max-width: 600px) { .ledger .out { grid-template-columns: 1fr; } .ledger .bar { grid-template-columns: 90px minmax(0,1fr) 56px; } .ledger .box { padding: 24px 18px; } }
+    .src { font-size: .9rem !important; color: #8d88b3 !important; }
+    .src a { color: var(--c); }
+
+    .end { text-align: center; padding: 16vh 24px 16vh; max-width: 900px; margin: 0 auto; }
+    .end .last { font-size: clamp(1.8rem, 4vw, 3.1rem); line-height: 1.2; color: #fff; font-weight: 800; text-shadow: 0 0 30px var(--v); }
+    .end .back { display: inline-block; margin-top: 34px; color: var(--c); }
+
+    @media (max-width: 1180px) { .scene, .pano .cap { padding-left: 40px; } #rail { display: none; } }
+    @media (max-width: 900px) {
+      .scene, .scene.flip { grid-template-columns: 1fr; padding: 0 20px; }
+      .scene .stage, .scene.flip .stage { order: 0; height: 52vh; z-index: 3; background: linear-gradient(#07070d 86%, rgba(7,7,13,0)); }
+      .art { width: min(100%, 40vh); } .art figcaption { display: none; }
+      .quote-stage .big { font-size: 1.7rem; }
+      .scene .copy { padding: 2vh 0 26vh; position: relative; z-index: 1; }
+      .pano .cap { padding: 0 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal, .chapter.reveal { opacity: 1; transform: none; filter: none; transition: none; }
+      .scroll-cue::after { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="prog" aria-hidden="true"></div>
+
+  <header>
+    <a class="brand" href="index.html">Zishan Rasheed</a>
+    <nav aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="projects.html">Projects</a>
+      <a href="articles.html" aria-current="page">Articles</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <canvas id="rail" aria-hidden="true"></canvas>
+
+  <main class="cd">
+    <section class="hero" id="hero">
+      <div class="bg" role="img" aria-label="An etching of a man asleep at his desk while owls and bats gather in the dark behind him"></div>
+      <div class="inner">
+        <div class="kicker">Articles &amp; observations · No. 03</div>
+        <h1>Cognitive Debt Management<small>What AI Borrows from the Mind, and How I Intend to Pay It Back</small></h1>
+        <p class="sub">Prompted by Graham Caldwell's video on cognitive debt, and the MIT study behind it.</p>
+        <p class="by">Mohamed Zishan Rasheed · December 2026 · 7 min read</p>
+      </div>
+      <div class="credit">Francisco Goya, <i>The Sleep of Reason Produces Monsters</i>, from <i>Los Caprichos</i>, 1799</div>
+      <div class="scroll-cue">Scroll</div>
+    </section>
+
+    <!-- I -->
+    <section class="scene" data-art>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">I</div><h2>The Loan</h2></div>
+        <p class="reveal">I came across a short video by the online creator Graham Caldwell. In it, he reacts to a student who admits that after using AI for almost every assignment, he doesn't really know anything any more. If the AI were ever taken away, the student says, he would be cooked.</p>
+        <p class="reveal">Caldwell credits the creator Chloe Says Things with a sharp phrase for what is happening: AI as "a mass disabling event". He goes a step further and calls it cognitive debt, taken on through deception. He even calls it theft.</p>
+        <p class="reveal">His analogy stayed with me. It is like handing someone a credit card without telling them that the money has to be paid back.</p>
+        <p class="pull reveal">The spending feels free. The statement arrives later.</p>
+        <p class="reveal">I recognise this, because I build with AI every day. Every app on this site was made in collaboration with it. So this is not an essay about other people. It is a note about my own account.</p>
+      </div>
+      <div class="stage">
+        <figure class="art s-slab">
+          <div class="win"><img src="cd-cheat.jpg" alt="Three card players by candlelight; one hides an ace behind his back while the others exchange knowing looks" loading="lazy"></div>
+          <figcaption><b>Georges de La Tour</b><i>The Cheat with the Ace of Diamonds</i>c. 1636–38 · Musée du Louvre, Paris</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- II -->
+    <section class="scene flip" data-art>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">II</div><h2>Debt, Not Theft</h2></div>
+        <p class="reveal">I don't think it is theft. I think debt is enough.</p>
+        <p class="reveal">Theft happens to you. Nothing you do afterwards can undo it.</p>
+        <p class="reveal">Debt is different. It is an agreement, even when the terms were never read. And because it is an agreement, it comes with a way out: you can pay it back.</p>
+        <p class="reveal">That is why the word matters to me. Calling it theft makes me a victim. Calling it debt makes me responsible.</p>
+        <p class="pull c reveal">A victim waits. A debtor makes a repayment plan.</p>
+      </div>
+      <div class="stage">
+        <div class="quote-stage">
+          <div class="big">Theft happens to you. <em>Debt</em> can be repaid.</div>
+          <div class="echo">borrowed · owed · repaid · balanced</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- III -->
+    <section class="scene" data-art>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">III</div><h2>What the Study Found</h2></div>
+        <p class="reveal">The term comes from a 2025 study by the MIT Media Lab, <i>Your Brain on ChatGPT: Accumulation of Cognitive Debt when Using an AI Assistant for Essay Writing Task</i>.</p>
+        <p class="reveal">Fifty-four participants wrote essays in three groups: one used an AI chatbot, one used a search engine, and one used nothing but their own minds. The researchers measured brain activity while they wrote.</p>
+        <p class="reveal">The chatbot group showed the weakest brain connectivity of the three. They felt the least ownership of their essays, and many struggled to quote from work they had written minutes before.</p>
+        <p class="reveal">Two honest caveats. The study is small, and when it was published it had not yet been peer-reviewed.</p>
+        <p class="reveal">But one detail gave me hope. In a final session, the groups swapped. People who had written on their own first and then used the chatbot did noticeably better than people who started with the chatbot and then had to work alone.</p>
+        <p class="pull reveal">The order matters. Think first, then borrow.</p>
+        <p class="src reveal">Source: Kosmyna et al., <a href="https://www.media.mit.edu/publications/your-brain-on-chatgpt/" target="_blank" rel="noopener">MIT Media Lab, June 2025</a>.</p>
+      </div>
+      <div class="stage">
+        <figure class="art s-arch">
+          <div class="win"><img src="cd-anatomy.jpg" alt="A doctor demonstrates the muscles of an arm to a group of attentive surgeons" loading="lazy" style="object-position: 62% 50%"></div>
+          <figcaption><b>Rembrandt van Rijn</b><i>The Anatomy Lesson of Dr Nicolaes Tulp</i>1632 · Mauritshuis, The Hague</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- IV -->
+    <section class="scene flip" data-art>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">IV</div><h2>The Paradox</h2></div>
+        <p class="reveal">People defend AI by saying it is just a tool, and that using it well is a skill in itself. That is partly true.</p>
+        <p class="reveal">If I know how to check a source, build an argument and write a clear sentence, I will write a better prompt and get a better result than someone who can't.</p>
+        <p class="reveal">But Caldwell points out the paradox. The skills that make you good at prompting are exactly the skills you stop practising when AI does the work.</p>
+        <p class="pull c reveal">The better the tool gets at the work, the less I get at it, unless I choose otherwise.</p>
+        <p class="reveal">Some students skip even the prompting, copying or buying prompts written by someone else. That is a house of cards: an argument built on borrowed pieces, which falls the moment someone asks a question.</p>
+        <p class="reveal">I don't think the cause is laziness. Caldwell suggests it is a culture that values optimisation over critical thinking, where the fastest route always looks like the smartest one. I agree. That is the pressure I am up against, too.</p>
+      </div>
+      <div class="stage">
+        <figure class="art s-oval">
+          <div class="win"><img src="cd-houseofcards.jpg" alt="A young man in a tricorn hat carefully builds a house of playing cards on a table" loading="lazy" style="object-position: 45% 50%"></div>
+          <figcaption><b>After Jean Siméon Chardin</b><i>The House of Cards</i>Engraving by Pierre Filloeul, 18th century · The Metropolitan Museum of Art</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- V -->
+    <section class="scene" data-art>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">V</div><h2>The Repayment Rule</h2></div>
+        <p class="reveal">If this is debt, then it needs a repayment plan. And a plan needs numbers.</p>
+        <p class="pull reveal">For every 2 hours I spend working with AI, I owe at least 30 minutes of hard thinking without it.</p>
+        <p class="reveal">That is 15 minutes for every hour: a 25% interest rate on borrowed thinking.</p>
+        <p class="reveal">Repayment has to be hard to count. Scrolling doesn't count. Watching a clever video doesn't count. It has to be the kind of effort that AI would happily take off my hands:</p>
+        <div class="qs">
+          <p class="reveal">Reading difficult books, the kind Dostoevsky writes, where every page pushes back.</p>
+          <p class="reveal">Playing chess, where nobody can think the move for me.</p>
+          <p class="reveal">Journaling by hand, where the only source is my own head.</p>
+        </div>
+        <p class="reveal">Or anything else that makes the mind do its own lifting. The point is not the activity. The point is that a price is always paid, and that I am the one paying it.</p>
+      </div>
+      <div class="stage">
+        <figure class="art s-portrait">
+          <div class="win"><img src="cd-jerome.jpg" alt="A scholar works alone at his desk in a sunlit study, a lion and a dog asleep on the floor" loading="lazy"></div>
+          <figcaption><b>Albrecht Dürer</b><i>Saint Jerome in His Study</i>1514 · The Metropolitan Museum of Art</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- calculator -->
+    <section class="ledger" aria-labelledby="ledger-h">
+      <div class="box reveal">
+        <h3 id="ledger-h">THE LEDGER</h3>
+        <p class="rule">2 hours borrowed = <em>30 minutes repaid</em>.</p>
+        <label for="hrs">Hours I spent working with AI this week: <b id="hrs-out">10</b></label>
+        <input type="range" id="hrs" min="0" max="40" step="1" value="10">
+        <div class="out" aria-live="polite" aria-atomic="true">
+          <div class="cell"><b id="borrowed">10h</b><span>borrowed</span></div>
+          <div class="cell owed"><b id="owed">2h 30m</b><span>owed in hard thinking</span></div>
+          <div class="cell"><b id="daily">21m</b><span>a day, spread over 7 days</span></div>
+        </div>
+        <div class="bars" id="bars"></div>
+        <p class="note">The split is one suggestion: 40% reading, 30% chess, 30% journaling.</p>
+      </div>
+    </section>
+
+    <!-- VI -->
+    <section class="scene flip" data-art>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">VI</div><h2>Strategies for Cognitive Debt Management</h2></div>
+        <p class="reveal">A rule is a start. These are the habits I am building around it.</p>
+        <p class="reveal"><b>1. Think first, then borrow.</b> Sketch the argument, the plan or the code in my own head before asking for help. The MIT study suggests that order protects the mind.</p>
+        <p class="reveal"><b>2. The explain-back test.</b> If I can't explain or quote what I have just produced, the debt is still open.</p>
+        <p class="reveal"><b>3. Repay daily, not in a lump sum.</b> A little every day beats a heroic weekend that never comes.</p>
+        <p class="reveal"><b>4. Choose friction.</b> Chess, Dostoevsky and a pen. The struggle is the repayment.</p>
+        <p class="reveal"><b>5. Keep a ledger.</b> Write down the hours borrowed and the minutes repaid. What gets counted gets done.</p>
+        <p class="reveal"><b>6. Write my own prompts.</b> Never copy or buy them. Writing the prompt is part of the thinking.</p>
+        <p class="pull c reveal">The aim is not to stop borrowing. The aim is to stay solvent.</p>
+      </div>
+      <div class="stage">
+        <figure class="art s-porthole">
+          <div class="win"><img src="cd-chess.jpg" alt="Two men study a chessboard intently while a third leans in to watch" loading="lazy" style="object-position: 48% 55%"></div>
+          <figcaption><b>Thomas Eakins</b><i>The Chess Players</i>1876 · The Metropolitan Museum of Art</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- VII -->
+    <section class="scene" data-art data-door>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">VII</div><h2>Not Cooked, Just in a Pickle</h2></div>
+        <p class="reveal">I hope to train as a teacher. So I keep thinking about the student in that video, and what I would say to him.</p>
+        <p class="reveal">I would start with his words. "I'm cooked" is a light-hearted way to say it, but it is also final. Something that is cooked cannot be uncooked.</p>
+        <p class="reveal">I would rather he said: I'm in a pickle. I've hit an obstacle. At the very least, I'm in trouble.</p>
+        <p class="pull reveal">Trouble has a way out. Debt has a repayment plan.</p>
+        <p class="reveal">Then I would tell him the debt is real, and so is the way back. Think first. Borrow second. Repay every week. Nobody is too far gone to start paying back today.</p>
+      </div>
+      <div class="stage">
+        <figure class="art s-door">
+          <div class="win"><img src="cd-schoolmaster.jpg" alt="A schoolmaster in a tall hat leans over a table, guiding his pupils through their lesson" loading="lazy" style="object-position: 40% 50%"></div>
+          <figcaption><b>Adriaen van Ostade</b><i>The Schoolmaster</i>17th century, etching · The Metropolitan Museum of Art</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="end">
+      <p class="last reveal">Every hour I borrow, I intend to pay back.</p>
+      <a class="back reveal" href="the-underground-in-the-age-of-ai.html">Read the companion: The Underground in the Age of AI &rarr;</a><br>
+      <a class="back reveal" href="articles.html">&larr; All articles</a>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; Mohamed Zishan Rasheed</p>
+  </footer>
+
+  <script src="underground-story.js"></script>
+  <script>
+  {
+    const r = document.getElementById("hrs"), o = id => document.getElementById(id);
+    const fmt = m => { m = Math.round(m); const h = Math.floor(m / 60), mm = m % 60; return h ? (h + "h" + (mm ? " " + mm + "m" : "")) : mm + "m"; };
+    const split = [["Hard reading", .4], ["Chess", .3], ["Journaling", .3]];
+    function upd() {
+      const h = +r.value, owed = h * 15;
+      o("hrs-out").textContent = h; o("borrowed").textContent = h + "h"; o("owed").textContent = fmt(owed); o("daily").textContent = fmt(owed / 7);
+      o("bars").innerHTML = split.map(([n, p]) => '<div class="bar"><span>' + n + '</span><i style="width:' + (owed ? 100 * p / .4 : 0) + '%"></i><span>' + fmt(owed * p) + '</span></div>').join("");
+    }
+    r.addEventListener("input", upd); upd();
+  }
+  </script>
+</body>
+</html>
