@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Underground in the Age of AI: On Vibe Coding, Self-Deception and the Daily Struggle for Redemption | Mohamed Zishan Rasheed</title>
+  <meta name="claude:search" content="A scroll-driven essay reflecting on vibe coding and self-deception through Dostoevsky's Notes from Underground. Readers scroll through eight sections framed by classical paintings in different shapes, while a waterfall of violet and cyan light falls down the left margin. Dark neon noir style.">
+  <meta name="description" content="Reflections inspired by Fyodor Dostoevsky's Notes from Underground, on vibe coding, self-deception and the daily struggle for redemption.">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { overflow-x: hidden; }
+    main.ug { max-width: none; padding: 0; }
+    :root { --v: #9d6bff; --c: #22e4ff; --gold: #e8c27a; --ink: #6e6a9c; --paper: #0d0b18; }
+
+    #prog { position: fixed; left: 0; top: 0; height: 3px; width: 0; z-index: 30; background: linear-gradient(90deg, var(--c), var(--v)); box-shadow: 0 0 12px var(--v); }
+
+    /* hero */
+    .hero { position: relative; height: 100vh; min-height: 600px; display: grid; place-items: center; overflow: hidden; text-align: center; }
+    .hero .bg { position: absolute; inset: -4%; background: url("ug-carceri.jpg") center 30% / cover no-repeat; filter: invert(1) brightness(.62) contrast(1.35) sepia(.3) hue-rotate(205deg) saturate(1.8); transform: scale(calc(1.05 + var(--hp, 0) * .25)); transform-origin: 50% 40%; }
+    .hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(7,7,13,.7) 0%, rgba(7,7,13,.55) 45%, rgba(7,7,13,.8) 75%, #07070d 100%); }
+    .hero .inner { position: relative; z-index: 2; max-width: 960px; padding: 40px 24px; opacity: calc(1 - var(--hp, 0) * 1.6); transform: translateY(calc(var(--hp, 0) * -60px)); }
+    .kicker { font-size: .8rem; letter-spacing: .3em; text-transform: uppercase; color: var(--c); }
+    .hero h1 { font-size: clamp(2.2rem, 5.4vw, 4.4rem); line-height: 1.05; margin: 16px 0 18px; background: linear-gradient(90deg, #fff, #cbb8ff 45%, var(--c)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero h1 small { display: block; font-size: .42em; line-height: 1.3; margin-top: 14px; color: #cfc9ee; -webkit-text-fill-color: #cfc9ee; font-weight: 600; }
+    .hero .sub { font-size: clamp(1rem, 1.7vw, 1.2rem); color: #b9b3d9; max-width: 680px; margin: 0 auto; font-style: italic; }
+    .hero .by { margin-top: 22px; font-size: .85rem; color: var(--muted); }
+    .hero .credit { position: absolute; right: 18px; bottom: 16px; z-index: 2; font-size: .72rem; color: #6e6a9c; text-align: right; }
+    .scroll-cue { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 2; font-size: .75rem; letter-spacing: .2em; color: var(--muted); text-transform: uppercase; }
+    .scroll-cue::after { content: ""; display: block; width: 1px; height: 40px; margin: 8px auto 0; background: linear-gradient(var(--c), transparent); animation: cue 1.8s infinite; }
+    @keyframes cue { 0% { transform: scaleY(0); transform-origin: top; } 60% { transform: scaleY(1); transform-origin: top; } 100% { transform: scaleY(1); opacity: 0; } }
+
+    /* scenes: copy on the left, painting pinned on the right */
+    .scene { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 56px; max-width: 1280px; margin: 0 auto; padding: 0 40px 0 300px; }
+    .scene.flip .stage { order: -1; }
+    .stage { position: sticky; top: 0; height: 100vh; display: grid; place-items: center; }
+    .copy { padding: 26vh 0 30vh; }
+    .copy p { font-size: 1.14rem; line-height: 1.8; color: #d9d5ec; margin: 0 0 1.1em; }
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+    .chapter { margin: 0 0 34px; }
+    .chapter .num { font: 600 .8rem/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .3em; color: var(--c); }
+    .chapter h2 { font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.15; color: #fff; margin: 10px 0 0; text-shadow: 0 0 24px rgba(157,107,255,.45); }
+    .chapter.reveal { transform: scale(1.15); filter: blur(8px); transform-origin: left center; transition: opacity 1s, transform 1s cubic-bezier(.2,.8,.2,1), filter 1s; }
+    .chapter.reveal.in { transform: none; filter: none; }
+    .pull { font-size: clamp(1.35rem, 2.3vw, 1.8rem) !important; line-height: 1.4 !important; color: #fff !important; font-weight: 700; border-left: 3px solid var(--v); padding-left: 18px; margin: 1.4em 0 !important; }
+    .pull.c { border-color: var(--c); }
+    .qs p { border-left: 2px solid var(--c); padding-left: 14px; color: #fff !important; font-style: italic; }
+
+    /* the painting frames: every one a different shape */
+    .art { position: relative; margin: 0; width: min(100%, 520px); opacity: calc(.1 + var(--z, 0) * .9); transform: translateY(calc((1 - var(--z, 0)) * 50px)) scale(calc(.9 + var(--z, 0) * .1)); filter: blur(calc((1 - var(--z, 0)) * 6px)); will-change: transform, opacity; }
+    .art .win { position: relative; overflow: hidden; background: #000; }
+    .art img { display: block; width: 100%; height: 100%; object-fit: cover; filter: brightness(.82) saturate(.9) contrast(1.08); transform: scale(calc(1.12 - var(--z, 0) * .08)); transition: filter .8s; }
+    .art:hover img { filter: brightness(1) saturate(1) contrast(1.04); }
+    .art .win::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(255,255,255,.03) 0 1px, transparent 1px 3px), linear-gradient(160deg, rgba(157,107,255,.25), transparent 40%, rgba(34,228,255,.18)); mix-blend-mode: soft-light; }
+    .art figcaption { margin-top: 14px; font-size: .8rem; line-height: 1.5; color: #8d88b3; }
+    .art figcaption b { display: block; font: 600 .68rem/1.4 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .22em; text-transform: uppercase; color: #c9c4ea; }
+    .art figcaption i { display: block; color: #ece9f7; font-size: .92rem; margin: 2px 0; }
+
+    .s-slab .win { aspect-ratio: 1400 / 743; clip-path: polygon(0 4%, 9% 0, 23% 3%, 41% 0, 58% 2%, 76% 0, 100% 3%, 98% 52%, 100% 96%, 82% 100%, 61% 97%, 40% 100%, 22% 97%, 4% 100%, 0 95%, 2% 48%); }
+    .s-arch .win { aspect-ratio: 3 / 4.2; border-radius: 50% 50% 6px 6px / 34% 34% 6px 6px; box-shadow: 0 0 0 1px rgba(232,194,122,.35), 0 0 60px -10px rgba(232,194,122,.35); }
+    .s-oval .win { aspect-ratio: 3 / 3.8; border-radius: 50%; box-shadow: 0 0 0 1px rgba(157,107,255,.5), 0 0 70px -10px rgba(157,107,255,.55); }
+    .s-oval img { object-position: 60% 40%; }
+    .s-portrait .win { aspect-ratio: 4 / 5; box-shadow: inset 0 0 0 10px #120f1f, inset 0 0 0 11px rgba(232,194,122,.45), 0 30px 60px -20px #000; }
+    .s-portrait .win img { padding: 0; }
+    .s-porthole .win { aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 10px #15122a, 0 0 0 12px rgba(34,228,255,.55), 0 0 60px rgba(34,228,255,.25); }
+    .s-porthole img { object-position: 62% 50%; }
+    .s-door .win { aspect-ratio: 3 / 4.4; clip-path: inset(0 calc((1 - var(--d, 0)) * 46%) 0 calc((1 - var(--d, 0)) * 46%)); transition: clip-path .1s linear; box-shadow: 0 0 80px rgba(232,194,122,.3); }
+    .s-door img { object-position: 30% 50%; }
+
+    /* the panorama: a wide strip that pans as you read */
+    .pano { position: relative; height: 230vh; }
+    .pano .pin { position: sticky; top: 0; height: 100vh; display: grid; align-content: center; overflow: hidden; }
+    .pano .strip { height: min(56vh, 520px); overflow: hidden; clip-path: inset(calc((1 - var(--z, 0)) * 50%) 0); }
+    .pano .strip img { height: 100%; width: 160vw; max-width: none; object-fit: cover; display: block; transform: translateX(calc(var(--pan, 0) * -60vw)); filter: brightness(.78) saturate(.9) contrast(1.06); }
+    .pano .cap { max-width: 1280px; margin: 18px auto 0; padding: 0 40px 0 300px; font-size: .8rem; color: #8d88b3; }
+    .pano .cap b { font: 600 .68rem ui-monospace, Menlo, Consolas, monospace; letter-spacing: .22em; text-transform: uppercase; color: #c9c4ea; margin-right: 10px; }
+    .pano .over { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; pointer-events: none; }
+    .pano .over p { display: inline-block; font-size: clamp(1.6rem, 3.4vw, 2.8rem); font-weight: 800; color: #fff; text-shadow: 0 2px 30px #000, 0 0 40px rgba(7,7,13,.9); margin: 0; padding: 0 24px; opacity: var(--ov, 0); }
+
+    /* big quote stage for section II */
+    .quote-stage { text-align: left; max-width: 480px; }
+    .quote-stage .big { font-size: clamp(2rem, 3.6vw, 3.1rem); line-height: 1.12; font-weight: 800; color: #fff; text-shadow: 0 0 40px rgba(157,107,255,.5); opacity: var(--z, 0); transform: translateY(calc((1 - var(--z, 0)) * 30px)); }
+    .quote-stage .big em { font-style: normal; color: var(--c); }
+    .quote-stage .echo { margin-top: 18px; font-size: 1.05rem; color: #6e6a9c; opacity: calc(var(--z, 0) * .9); }
+
+    /* the light waterfall in the left margin */
+    #rail { position: fixed; left: 0; top: 0; width: 280px; height: 100vh; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .8s ease; }
+    #rail.on { opacity: 1; }
+
+    .end { text-align: center; padding: 16vh 24px 16vh; max-width: 900px; margin: 0 auto; }
+    .end .last { font-size: clamp(1.8rem, 4vw, 3.1rem); line-height: 1.2; color: #fff; font-weight: 800; text-shadow: 0 0 30px var(--v); }
+    .end .back { display: inline-block; margin-top: 34px; color: var(--c); }
+
+    @media (max-width: 1180px) { .scene, .pano .cap { padding-left: 40px; } #rail { display: none; } }
+    @media (max-width: 900px) {
+      .scene, .scene.flip { grid-template-columns: 1fr; padding: 0 20px; }
+      .scene .stage, .scene.flip .stage { order: 0; height: 52vh; z-index: 3; background: linear-gradient(#07070d 86%, rgba(7,7,13,0)); }
+      .art { width: min(100%, 40vh); } .art figcaption { display: none; }
+      .quote-stage .big { font-size: 1.7rem; }
+      .scene .copy { padding: 2vh 0 26vh; position: relative; z-index: 1; }
+      .pano .cap { padding: 0 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal, .chapter.reveal { opacity: 1; transform: none; filter: none; transition: none; }
+      .scroll-cue::after { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="prog" aria-hidden="true"></div>
+
+  <header>
+    <a class="brand" href="index.html">Zishan Rasheed</a>
+    <nav aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="projects.html">Projects</a>
+      <a href="articles.html" aria-current="page">Articles</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <canvas id="rail" aria-hidden="true"></canvas>
+
+  <main class="ug">
+    <section class="hero" id="hero">
+      <div class="bg" role="img" aria-label="An etching of vast imaginary prison vaults, staircases and bridges"></div>
+      <div class="inner">
+        <div class="kicker">Articles &amp; observations · No. 02</div>
+        <h1>The Underground in the Age of AI<small>On Vibe Coding, Self-Deception and the Daily Struggle for Redemption</small></h1>
+        <p class="sub">Reflections inspired by Fyodor Dostoevsky's Notes from Underground. Written as a reminder to myself of the struggles I must confront daily.</p>
+        <p class="by">Mohamed Zishan Rasheed · December 2026 · 9 min read</p>
+      </div>
+      <div class="credit">Giovanni Battista Piranesi, <i>The Drawbridge</i>, from <i>Imaginary Prisons</i>, c. 1761</div>
+      <div class="scroll-cue">Scroll</div>
+    </section>
+
+    <!-- I -->
+    <section class="scene" data-art>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">I</div><h2>The Underground of My Own Making</h2></div>
+        <p class="reveal">In the context of artificial intelligence and the emerging practice of vibe coding, I find myself confronting a rather uncomfortable possibility: that I, too, may be constructing an underground of my own.</p>
+        <p class="reveal">A fantasy land, perhaps. One filled with imagined possibilities of immense social value generation, technological contribution, and, if I am being brutally honest, a certain saviour-like conception of myself.</p>
+        <p class="reveal">Yet beneath these grand possibilities lies a widening gap.</p>
+        <p class="reveal">On one end stands my actual capability to write code, understand software architecture, and independently build functioning applications. On the other stands my rapidly expanding capacity to produce software, applications, and use cases through collaboration with artificial intelligence.</p>
+        <p class="reveal">The outputs are real. The applications may function. The possibilities are genuinely exciting.</p>
+        <p class="pull reveal">But the capacity to produce something is not necessarily equivalent to the capacity to understand what one has produced.</p>
+        <p class="reveal">And somewhere within that distinction lies the danger.</p>
+        <p class="reveal">I could easily mistake the sophistication of my outputs for the sophistication of my own abilities. I could become intoxicated by the possibilities, constructing elaborate visions of what I might accomplish, while neglecting the slower, less glamorous work of developing genuine competence.</p>
+        <p class="reveal">Here, Dostoevsky's Underground Man begins to feel uncomfortably familiar.</p>
+      </div>
+      <div class="stage">
+        <figure class="art s-slab">
+          <div class="win"><img src="ug-demon.jpg" alt="A brooding seated figure, arms wrapped around his knees, against a sunset of shattered colour" loading="lazy"></div>
+          <figcaption><b>Mikhail Vrubel</b><i>The Demon Seated</i>1890 · State Tretyakov Gallery, Moscow</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- II -->
+    <section class="scene flip" data-art>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">II</div><h2>The Burden of Excessive Self-Consciousness</h2></div>
+        <p class="pull c reveal">Excessive self-consciousness reeks within me.</p>
+        <p class="reveal">There is, of course, a legitimate place for deep thinking, introspection, and clear articulation. One must examine one's motivations, question one's assumptions, and develop an understanding of the forces influencing one's behaviour.</p>
+        <p class="reveal">But there is a limit.</p>
+        <p class="reveal">One cannot simply think one's way out of every predicament.</p>
+        <p class="reveal">The Underground Man possesses an extraordinary ability to examine himself. He can dissect his motivations, recognise his contradictions, and articulate his suffering with remarkable precision.</p>
+        <p class="reveal">Yet his consciousness does not necessarily translate into meaningful action.</p>
+        <p class="reveal">Indeed, it frequently becomes the very instrument through which he remains imprisoned.</p>
+        <p class="reveal">I recognise something of this tendency within myself.</p>
+        <p class="reveal">The temptation to analyse endlessly, to imagine possibilities, to construct elaborate explanations of one's own psychological condition, can become a sophisticated form of avoidance.</p>
+        <p class="reveal">One begins to confuse the articulation of a problem with its resolution.</p>
+        <p class="pull reveal">To understand the trap is not the same as escaping it.</p>
+        <p class="reveal">And perhaps the most dangerous illusion is believing that because one has successfully identified the underground, one has somehow risen above it.</p>
+      </div>
+      <div class="stage">
+        <div class="quote-stage">
+          <div class="big">One cannot simply <em>think</em> one's way out of every predicament.</div>
+          <div class="echo">think · think · think · think · think</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- III -->
+    <section class="scene" data-art>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">III</div><h2>Faith, Humility and the Possibility of Redemption</h2></div>
+        <p class="reveal">I return, then, to the question of faith.</p>
+        <p class="reveal">Faith that I can walk the path of genuine self-knowledge and improvement while simultaneously exploring the possibilities offered by artificial intelligence.</p>
+        <p class="reveal">These pursuits need not be mutually exclusive.</p>
+        <p class="reveal">I can continue building software with AI while gradually developing my own technical understanding. I can embrace the opportunities presented by emerging technology without surrendering the responsibility to learn.</p>
+        <p class="reveal">But this requires humility.</p>
+        <p class="reveal">The humility to acknowledge what I do not know.</p>
+        <p class="reveal">The humility to distinguish between what I have genuinely mastered and what I have merely managed to produce.</p>
+        <p class="reveal">And the humility to recognise that my work, however promising, does not automatically entitle me to material reward, social recognition, or some elevated conception of my own importance.</p>
+        <p class="reveal">There is also the matter of love and sacrifice.</p>
+        <p class="reveal">I increasingly find myself drawn towards the conviction that redemption is possible only through love, humility, and sacrifice.</p>
+        <p class="reveal">Love, because genuine contribution must extend beyond the gratification of one's own ego.</p>
+        <p class="reveal">Humility, because self-knowledge demands an honest confrontation with one's limitations.</p>
+        <p class="reveal">Sacrifice, because meaningful improvement requires surrendering certain immediate pleasures in favour of something more enduring.</p>
+        <p class="reveal">Faith, in this context, is not a guarantee of success.</p>
+        <p class="pull reveal">It is the willingness to continue walking a difficult path without requiring constant evidence that the destination will justify the journey.</p>
+      </div>
+      <div class="stage">
+        <figure class="art s-arch">
+          <div class="win"><img src="ug-prodigal.jpg" alt="A kneeling son in rags is embraced by his father in warm candlelight" loading="lazy"></div>
+          <figcaption><b>Rembrandt van Rijn</b><i>The Return of the Prodigal Son</i>c. 1668 · State Hermitage Museum, St Petersburg</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- IV -->
+    <section class="scene flip" data-art>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">IV</div><h2>The Wild Horse Within</h2></div>
+        <p class="reveal">There are private moments in which I recognise the presence of something sly within myself.</p>
+        <p class="reveal">A restless, cunning creature. A wild horse that requires taming and domestication, not once, but regularly.</p>
+        <p class="reveal">This image must remain fresh in my consciousness.</p>
+        <p class="reveal">Not because the creature can be permanently defeated, but precisely because it cannot be assumed to remain tame.</p>
+        <p class="reveal">The private self is particularly vulnerable to deception.</p>
+        <p class="reveal">Away from public scrutiny, away from external expectations, one encounters the quieter temptations of ego, fantasy, pleasure, and self-indulgence.</p>
+        <p class="reveal">There is the temptation to imagine oneself as extraordinarily capable.</p>
+        <p class="reveal">The temptation to seek validation through imagined future achievements.</p>
+        <p class="reveal">The temptation to mistake temporary enthusiasm for lasting commitment.</p>
+        <p class="reveal">And, perhaps most subtly, the temptation to turn even the pursuit of self-improvement into another exercise in vanity.</p>
+        <p class="reveal">I must therefore remain conscious of the possibility that what I am doing right now, including writing these reflections, could itself become another trap.</p>
+        <p class="reveal">An intellectual performance.</p>
+        <p class="reveal">An ego trip.</p>
+        <p class="reveal">Another elaborate construction through which I congratulate myself for recognising my own weaknesses, without actually doing anything to overcome them.</p>
+        <p class="pull c reveal">The wild horse does not disappear simply because I have given it a name.</p>
+      </div>
+      <div class="stage">
+        <figure class="art s-oval">
+          <div class="win"><img src="ug-whistlejacket.jpg" alt="A chestnut stallion rears up against a plain background" loading="lazy"></div>
+          <figcaption><b>George Stubbs</b><i>Whistlejacket</i>c. 1762 · National Gallery, London</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- V -->
+    <section class="scene" data-art>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">V</div><h2>What Not to Do: The Lesson of the Underground Man</h2></div>
+        <p class="reveal">If there is one practical lesson I wish to extract from Notes from Underground, it is this:</p>
+        <p class="pull reveal">Avoid the tendency towards endless analysis and imagined possibilities.</p>
+        <p class="reveal">This does not mean abandoning thought.</p>
+        <p class="reveal">It means refusing to allow thought to become a substitute for action.</p>
+        <p class="reveal">The predicament presents itself every single day.</p>
+        <p class="reveal">There are moments when reflection is necessary, when careful consideration prevents foolish decisions. But there are also moments when further analysis serves no meaningful purpose beyond delaying the uncomfortable business of acting.</p>
+        <p class="reveal">The challenge lies in recognising the difference.</p>
+        <p class="reveal">One possible solution is to systematise certain mental checks, developing a routine through which I can recognise and manage my own underground tendencies.</p>
+        <div class="qs">
+          <p class="reveal">Am I genuinely learning, or merely enjoying the appearance of progress?</p>
+          <p class="reveal">Am I pursuing something useful, or indulging in fantasies of future recognition?</p>
+          <p class="reveal">Am I thinking because the situation demands thought, or because thinking allows me to postpone action?</p>
+        </div>
+        <p class="reveal">These questions need not become another elaborate philosophical exercise.</p>
+        <p class="reveal">They should function as brief reminders, instruments for returning myself to reality.</p>
+        <p class="reveal">And this is where literature becomes particularly valuable.</p>
+        <p class="reveal">Dostoevsky does not necessarily provide a practical manual for escaping the underground.</p>
+        <p class="reveal">What he provides is something perhaps more fundamental: a language through which we can recognise and articulate the predicament.</p>
+        <p class="reveal">The novel gives form to an otherwise difficult-to-describe experience.</p>
+        <p class="reveal">It makes the invisible trap somewhat more visible.</p>
+        <p class="pull c reveal">What we do with that recognition remains our responsibility.</p>
+      </div>
+      <div class="stage">
+        <figure class="art s-portrait">
+          <div class="win"><img src="ug-dostoevsky.jpg" alt="Portrait of Fyodor Dostoevsky seated, hands clasped around his knee" loading="lazy"></div>
+          <figcaption><b>Vasily Perov</b><i>Portrait of Fyodor Dostoevsky</i>1872 · State Tretyakov Gallery, Moscow</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- VI -->
+    <section class="scene flip" data-art>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">VI</div><h2>Redemption Is Not a Single Event</h2></div>
+        <p class="reveal">I return to the question that originally drew me towards the Underground Man.</p>
+        <p class="reveal">Is he capable of redemption?</p>
+        <p class="pull reveal">I believe he is.</p>
+        <p class="reveal">But redemption cannot be understood as a single action, a moment of revelation, or one extraordinary decision sufficient to sustain the remainder of an individual's life.</p>
+        <p class="reveal">It is a daily struggle.</p>
+        <p class="reveal">A daily opportunity to exercise Stoic principles.</p>
+        <p class="reveal">A daily opportunity to practise the humility demanded by faith.</p>
+        <p class="reveal">A daily opportunity to choose restraint over indulgence, sincerity over vanity, and meaningful action over imagined possibilities.</p>
+        <p class="reveal">It is also an opportunity to distinguish oneself from the darker capacities within, from the temptations of the self and, within my religious understanding, from the whispers and influences of Satan.</p>
+        <p class="reveal">The struggle is neither exclusively intellectual nor exclusively spiritual.</p>
+        <p class="reveal">It is practical.</p>
+        <p class="reveal">It takes place in ordinary decisions, private moments, and repeated encounters with temptation.</p>
+        <p class="reveal">And it must be undertaken without the comforting assumption that yesterday's discipline guarantees tomorrow's conduct.</p>
+        <p class="reveal">The underground is not necessarily somewhere one enters once and subsequently escapes forever.</p>
+        <p class="pull c reveal">It may be somewhere one risks returning to every single day.</p>
+      </div>
+      <div class="stage">
+        <div class="quote-stage">
+          <div class="big">It may be somewhere one risks returning to <em>every single day</em>.</div>
+          <div class="echo">today · tomorrow · the day after · again</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- panorama -->
+    <section class="pano" data-pano>
+      <div class="pin">
+        <div class="strip"><img src="ug-haulers.jpg" alt="A line of exhausted men haul a barge along a sunlit riverbank" loading="lazy"></div>
+        <div class="over"><p>It is a daily struggle.</p></div>
+        <div class="cap"><b>Ilya Repin</b><i>Barge Haulers on the Volga</i> · 1870–73 · State Russian Museum, St Petersburg</div>
+      </div>
+    </section>
+
+    <!-- VII -->
+    <section class="scene" data-art>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">VII</div><h2>The Difficulty of Living Above Ground</h2></div>
+        <p class="reveal">Easy to say.</p>
+        <p class="reveal">Truly, and sadly, easy to say.</p>
+        <p class="reveal">We live in an age of excessive dopamine-seeking, private hedonism, instant gratification, and seemingly endless opportunities for pleasure.</p>
+        <p class="reveal">The modern individual is surrounded by mechanisms that make distraction convenient and self-indulgence remarkably accessible.</p>
+        <p class="reveal">Artificial intelligence adds another peculiar dimension to this environment.</p>
+        <p class="reveal">It offers extraordinary opportunities for learning, creation, and productivity. Yet it can also accelerate the production of imagined possibilities, allowing an individual to experience the appearance of immense progress without necessarily undergoing the difficult process of acquiring the corresponding knowledge.</p>
+        <p class="reveal">The danger is not necessarily the technology itself.</p>
+        <p class="pull reveal">It is what the individual may permit the technology to conceal.</p>
+        <p class="reveal">And so the challenge becomes one of consistently acting above ground.</p>
+        <p class="reveal">Not merely understanding what ought to be done.</p>
+        <p class="reveal">Not merely constructing an admirable philosophy of life.</p>
+        <p class="reveal">Not merely writing eloquently about humility, sacrifice, discipline, and faith.</p>
+        <p class="reveal">But remembering these principles in moments of weakness and forgetfulness.</p>
+        <p class="reveal">Retrieving them from memory when they are least convenient.</p>
+        <p class="reveal">Practising them over a lengthy spectrum of time, through periods of enthusiasm, exhaustion, disappointment, temptation, and ordinary routine.</p>
+        <p class="reveal">That is considerably more difficult than articulating them.</p>
+        <p class="pull c reveal">And perhaps that is precisely the point.</p>
+      </div>
+      <div class="stage">
+        <figure class="art s-porthole">
+          <div class="win"><img src="ug-ninthwave.jpg" alt="Survivors cling to a broken mast as a huge wave rises under a glowing sky" loading="lazy"></div>
+          <figcaption><b>Ivan Aivazovsky</b><i>The Ninth Wave</i>1850 · State Russian Museum, St Petersburg</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- VIII -->
+    <section class="scene flip" data-art data-door>
+      <div class="copy">
+        <div class="chapter reveal"><div class="num">VIII</div><h2>A Return to the Surface</h2></div>
+        <p class="reveal">I do not wish to abandon the possibilities offered by artificial intelligence.</p>
+        <p class="reveal">Nor do I wish to diminish the genuine satisfaction of building something that previously lay beyond my technical capabilities.</p>
+        <p class="reveal">There is something remarkable about being able to articulate an idea and, through collaboration with intelligent systems, transform it into a functioning piece of software.</p>
+        <p class="reveal">But I must remain honest about the distinction between the tool's capabilities and my own.</p>
+        <p class="reveal">I must continue learning.</p>
+        <p class="reveal">Continue building.</p>
+        <p class="reveal">Continue confronting the gaps in my knowledge without allowing those gaps to become sources of either humiliation or fantasy.</p>
+        <p class="reveal">Above all, I must resist the temptation to transform this entire undertaking into another elaborate story about myself.</p>
+        <p class="reveal">Perhaps the most meaningful response to the Underground Man is not to develop a more sophisticated explanation of his condition.</p>
+        <p class="reveal">Perhaps it is to recognise the condition, accept the discomfort of one's limitations, and proceed with the ordinary work of living.</p>
+        <p class="pull reveal">Faith without the expectation of guaranteed reward.<br>Humility without the performance of humility.<br>Sacrifice without the fantasy of eventual greatness.<br>And action without the need to first construct a perfect understanding of oneself.</p>
+        <p class="reveal">The wild horse will require taming again tomorrow.</p>
+        <p class="reveal">The underground will remain a possibility.</p>
+        <p class="reveal">The temptations will return.</p>
+        <p class="reveal">And I will undoubtedly forget some of what I have written here.</p>
+        <p class="reveal">But perhaps redemption lies, at least in part, in the willingness to remember, return, and begin again.</p>
+        <p class="reveal">Not once. Not through one grand revelation. But through the repeated, imperfect exercise of choosing to live above ground.</p>
+        <p class="reveal">And even now, having written all this, I recognise the irony.</p>
+        <p class="reveal">I have once again spent considerable time analysing the dangers of excessive analysis.</p>
+        <p class="reveal">The question, therefore, is no longer whether I understand the problem.</p>
+      </div>
+      <div class="stage">
+        <figure class="art s-door">
+          <div class="win"><img src="ug-moonlit.jpg" alt="Moonlight breaks through dark clouds over a wide river at night" loading="lazy"></div>
+          <figcaption><b>Arkhip Kuindzhi</b><i>Moonlit Night on the Dnieper</i>1880 · State Russian Museum, St Petersburg</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="end">
+      <p class="last reveal">The question is what I will do when I close this page.</p>
+      <a class="back reveal" href="articles.html">&larr; All articles</a>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; Mohamed Zishan Rasheed</p>
+  </footer>
+
+  <script src="underground-story.js"></script>
+</body>
+</html>
